@@ -1,0 +1,32 @@
+# Build do ESP-IDF
+/build/
+sdkconfig
+sdkconfig.old
+.vscode/
+.local_files/
+doc/api/
+managed_components/
+dependencies.lock
+*.elf
+*.map
+*.o
+*.a
+*.d
+
+# Ambientes locais do esptool / Python
+.flash-venv/
+_esptool_env/
+__pycache__/
+*.pyc
+
+# Android: saida de build e material privado de assinatura (NUNCA versionar)
+android-app/build/
+android-app/keystore/
+*.keystore
+*.jks
+*.p12
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini

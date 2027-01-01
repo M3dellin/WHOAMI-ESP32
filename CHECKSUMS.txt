@@ -1,0 +1,14 @@
+﻿WHOAMI ESP32 // Crowley Tool - checksums dos arquivos distribuidos
+Gerado em: 2027-01-01 01:10:32
+
+Arquivo                                             Bytes  MD5                               SHA-256
+--------------------------------------------------------------------------------------------------------------------------------------
+bin/bootloader.bin                                  24000  e9ad230fb8f37ebf8c1da141a3a6bc90  b3c479ce45ca27c3c378bc006be4a1f9138ead36ad0dc623f23a4c38112012d8
+bin/partition-table.bin                              3072  2719877ca59ecdf743ea8cba282ade89  6e91e25e768a0daea05c9d297e6bde0216e7c99714d603888ed19f7765122fdf
+bin/esp32-wifi-penetration-tool.bin               1216672  9db35ecb0fc2b87006a8eb5370ee212c  58b22152150635a937927023a0068d088a9dbb27dd8407c4cf008403f0562fbd
+bin/WHOAMI_ESP32_merged.bin                       1282208  f40ce3277a9e70636b4519710ab73b4c  223ce6f89254c4938261edabdebfcc401a0db3fb6cc55b0508967477d62c003b
+bin/flasher_args.json                                 888  4337dcff1a62fe3524a1adcad6459577  0347a6362ddb63c4b86f02c5a42dbdbc09f9620da720a21c77886fa6d7122995
+apk/CrowleyTool.apk                                 66413  61d344a1ac2e14900764c37796541808  7148ca1c98b11748d28a387e705f904a99f25fc447c87cabe20a67ea26b81318
+docs/MANUAL_COMPLETO.pdf                           912436  8b3c26d3d5d8c8f4ab1d5fdad8b1fb06  cf056e502cb87521acec76eaef5b1c64b798669d537163703cab3096f8c0ac80
+docs/MANUAL_COMPLETO.html                           40699  1764a49987166c88e7f584b34d0765e0  bdf7189db8ec40a07c7c24b709785ad9f5783d5957a8575ef76f41d66ec22e2e
+docs/LEIA-ME_PRIMEIRO.txt                            3905  3e3f97c1b2ac7a82d2c9237ac6791c45  d999a6396efb2ceee1bde6d4027474931219c3cf4903710057e9f88a69a93c74

@@ -1,0 +1,90 @@
+============================================================
+  WHOAMI ESP32 // Crowley Tool - LEIA-ME PRIMEIRO
+============================================================
+
+O que e:
+  Firmware para ESP32-WROOM-32 (4 MB) com modulo Wi-Fi (deauth,
+  handshake, PMKID, DoS) e modulo Bluetooth BLE (flood de advertising
+  com payloads de pareamento), controlado por interface web propria.
+
+Rede do ESP32 : Crowley
+Senha         : Crowley1-
+Endereco      : http://192.168.4.1
+Paginas       : /       -> WHOAMI
+                /wifi   -> WHOAMI WIFI
+                /ble    -> WHOAMI BLUETOOTH
+Credito       : Created for Michael Medellin (rodape)
+
+------------------------------------------------------------
+INSTALAR O FIRMWARE (Windows) - jeito mais facil
+------------------------------------------------------------
+1) Conecte o ESP32 no PC com cabo USB DE DADOS.
+   No Gerenciador de Dispositivos deve aparecer:
+   "USB-Enhanced-SERIAL CH9102 (COMx)" com status OK.
+
+2) Copie esta pasta inteira para o PC (nao separe os arquivos).
+
+3) Duplo clique em:  GRAVAR_FIRMWARE.bat
+   - Se for a primeira vez e faltar o esptool, o script cria a pasta
+     _esptool_env e instala sozinho (precisa de internet e Python 3).
+   - No final deve aparecer "Firmware gravado com sucesso!".
+
+   Para APAGAR a flash inteira antes de gravar:
+   duplo clique em:  GRAVAR_APAGANDO_TUDO.bat
+
+   Forcar a porta:   GRAVAR_FIRMWARE.bat -Port COM5
+   Gravar imagem unica: GRAVAR_FIRMWARE.bat -Merged
+
+4) Se nao conectar: segure BOOT, aperte e solte EN/RST, solte BOOT
+   e rode o .bat de novo.
+
+------------------------------------------------------------
+USAR
+------------------------------------------------------------
+1) Ligue o ESP32 (USB ou fonte 5 V).
+2) No celular/PC, conecte no Wi-Fi "Crowley" (senha "Crowley1-").
+   Se avisar que nao tem internet, escolha MANTER CONEXAO.
+3) Abra no navegador: http://192.168.4.1
+4) Escolha WI-FI ou BLUETOOTH.
+
+App Android:
+  Instale apk\CrowleyTool.apk (Android 7.0+), permita "fontes
+  desconhecidas" e abra com o celular conectado no Wi-Fi Crowley.
+
+Previa da interface sem gravar:
+  Duplo clique em ABRIR_PREVIA.bat
+
+------------------------------------------------------------
+ATENCAO
+------------------------------------------------------------
+- No DoS de Wi-Fi, os metodos DEAUTH_ROGUE_AP e DEAUTH_COMBINE_ALL
+  substituem a rede Crowley: sem timeout, so para resetando o ESP32.
+  O metodo DEAUTH_BROADCAST mantem a rede Crowley e para pelo botao.
+- Wi-Fi e BLE dividem o mesmo radio 2,4 GHz; durante o flood BLE a
+  rede Crowley pode ficar lenta.
+- LED azul (GPIO2): acende enquanto houver ataque Wi-Fi ou flood BLE
+  em execucao e apaga ao parar/terminar. Em repouso fica apagado.
+- Use somente em redes/dispositivos proprios ou com autorizacao
+  escrita. Interferencia de radio e crime em varias situacoes
+  (no Brasil: Lei 4.117/1962 e normas da Anatel).
+
+------------------------------------------------------------
+ARQUIVOS
+------------------------------------------------------------
+  GRAVAR_FIRMWARE.bat          grava o firmware (detecta a porta)
+  GRAVAR_APAGANDO_TUDO.bat     apaga a flash inteira e grava
+  ABRIR_PREVIA.bat             abre a previa offline no navegador
+  bin\bootloader.bin           -> 0x1000
+  bin\partition-table.bin      -> 0x8000
+  bin\esp32-wifi-penetration-tool.bin -> 0x10000
+  bin\WHOAMI_ESP32_merged.bin  -> 0x0 (imagem unica, tudo junto)
+  bin\flasher_args.json        metadados do build
+  apk\CrowleyTool.apk          app Android
+  previa\                      previa offline da interface
+  ferramentas\                 script PowerShell do gravador
+  MANUAL_COMPLETO.pdf / .html  manual completo (instale e use)
+  CHECKSUMS.txt                MD5 / SHA-256 dos arquivos
+
+Detalhes de driver, erro 31, gravacao manual com esptool/ESP Flash
+Download Tool, uso de cada modulo e solucao de problemas:
+veja o MANUAL_COMPLETO.pdf (ou .html).

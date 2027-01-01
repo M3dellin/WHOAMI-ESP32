@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#010403">
+<meta name="color-scheme" content="dark">
+<title>WHOAMI BLUETOOTH — Crowley</title>
+<style>
+:root{
+  --g:#00ff66; --g-hi:#c9ffe0; --g-soft:#a8ffd0; --g-mid:#00cf58; --g-dim:#63b48a; --g-mute:#2f6e4d;
+  --aqua:#00e6c3;
+  --ink:#010403;
+  --glass:rgba(5,20,12,.58);
+  --line:rgba(0,255,102,.18); --line-2:rgba(0,255,102,.42);
+  --mono:ui-monospace,"Cascadia Mono","SFMono-Regular","Consolas","Courier New",monospace;
+  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0;background:var(--ink);color:var(--g-soft);font-family:var(--mono)}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px;border-radius:10px}
+
+/* ---------- fundo ---------- */
+#matrix{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;opacity:.075;pointer-events:none}
+.aurora{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;display:block;border-radius:50%;filter:blur(64px);opacity:.6;will-change:transform}
+.aurora i:nth-child(1){width:62vmax;height:62vmax;left:-24vmax;top:-30vmax;
+  background:radial-gradient(circle,rgba(0,255,102,.34),rgba(0,255,102,0) 65%);animation:drift1 22s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:48vmax;height:48vmax;right:-20vmax;top:8vmax;
+  background:radial-gradient(circle,rgba(0,230,195,.24),rgba(0,230,195,0) 65%);animation:drift2 26s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:56vmax;height:56vmax;left:8vmax;bottom:-34vmax;
+  background:radial-gradient(circle,rgba(0,255,102,.22),rgba(0,255,102,0) 65%);animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate3d(9vmax,6vmax,0) scale(1.08)}}
+@keyframes drift2{to{transform:translate3d(-8vmax,8vmax,0) scale(.94)}}
+@keyframes drift3{to{transform:translate3d(7vmax,-6vmax,0) scale(1.06)}}
+.bg-grid{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(0,255,102,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,102,.055) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 60% at 50% 12%,#000 15%,transparent 78%);
+  mask-image:radial-gradient(ellipse 85% 60% at 50% 12%,#000 15%,transparent 78%)}
+.crt{position:fixed;left:0;top:0;right:0;bottom:0;z-index:60;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.2) 3px)}
+.crt::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;
+  background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%)}
+
+/* ---------- topo ---------- */
+.topbar{position:sticky;top:0;z-index:40;padding:12px 14px 0}
+.topbar-in{max-width:880px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 10px 9px 14px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(3,12,7,.55);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);
+  font-family:var(--mono);font-size:10px;letter-spacing:.13em;color:var(--g-soft);text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.led{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--g);
+  box-shadow:0 0 0 3px rgba(0,255,102,.14),0 0 14px var(--g);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3;transform:scale(.85)}}
+.ver{flex:0 0 auto;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--g-dim);
+  font-size:9px;letter-spacing:.12em;background:rgba(0,255,102,.05)}
+
+/* ---------- estrutura ---------- */
+main{position:relative;z-index:2;max-width:800px;margin:0 auto;padding:22px 14px 128px}
+
+.hero{text-align:center}
+.kicker{display:inline-flex;align-items:center;gap:9px;margin:4px 0 0;padding:7px 14px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(0,255,102,.05);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--g-soft);text-transform:uppercase}
+.k-dot{width:4px;height:4px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);flex:0 0 auto}
+h1{margin:16px 0 0;font-family:var(--sans);font-size:clamp(29px,9vw,58px);font-weight:900;
+  letter-spacing:-.015em;line-height:1;text-transform:uppercase;
+  background:linear-gradient(180deg,#f2fff7 0%,#8dffbc 28%,#00ff66 62%,#00a844 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(0,255,102,.38))}
+h1.name{font-size:clamp(25px,8.1vw,54px);letter-spacing:-.02em;white-space:nowrap}
+h1 .sl{background:none;-webkit-text-fill-color:transparent;color:transparent;
+  -webkit-text-stroke:1.5px rgba(0,255,102,.9);letter-spacing:-.06em;padding:0 .02em;
+  filter:drop-shadow(0 0 8px rgba(0,255,102,.55))}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  h1{color:var(--g);-webkit-text-fill-color:var(--g)}
+  h1 .sl{-webkit-text-fill-color:transparent;-webkit-text-stroke:1.5px var(--g)}
+}
+.tagline{margin:14px auto 0;max-width:620px;font-size:11.5px;line-height:1.75;letter-spacing:.03em;color:var(--g-dim)}
+.tagline b{color:var(--g);font-weight:700}
+
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:18px auto 0;max-width:470px;padding:5px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(4,16,10,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.35)}
+.nav a{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 4px;border-radius:999px;
+  color:var(--g-dim);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  white-space:nowrap;transition:color .2s,background .2s,box-shadow .2s}
+.nav a:hover{color:var(--g);background:rgba(0,255,102,.08)}
+.nav a.sel{background:linear-gradient(100deg,#00ff66,#00e6a0);color:#00180a;
+  box-shadow:0 6px 20px rgba(0,255,102,.42),inset 0 1px 0 rgba(255,255,255,.4)}
+.nav a .ico{display:inline-flex;align-items:center;line-height:0}
+.nav a .ico svg{width:14px;height:14px;display:block}
+
+/* ---------- cards ---------- */
+.card{position:relative;margin:16px 0;padding:18px 16px 17px;border-radius:20px;border:1px solid var(--line);
+  background:linear-gradient(150deg,rgba(255,255,255,.055),rgba(255,255,255,0) 36%),linear-gradient(160deg,rgba(8,30,18,.72),rgba(3,12,7,.58));
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 20px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;border-radius:20px 20px 0 0;
+  background:linear-gradient(90deg,transparent,rgba(0,255,102,.55),transparent);opacity:.6;pointer-events:none}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.card h2{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-family:var(--sans);font-size:12.5px;font-weight:800;
+  letter-spacing:.16em;color:var(--g);text-transform:uppercase;text-shadow:0 0 12px rgba(0,255,102,.35)}
+.card-head h2{margin:0}
+.card h2 .num{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:22px;padding:0 6px;border-radius:7px;
+  background:linear-gradient(140deg,rgba(0,255,102,.22),rgba(0,255,102,.05));border:1px solid rgba(0,255,102,.4);
+  font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--g);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 14px rgba(0,255,102,.12);text-shadow:none}
+.hint-inline{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--g-dim)}
+
+/* ---------- status ---------- */
+.status-card{border-color:rgba(0,255,102,.34);
+  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,0) 36%),linear-gradient(160deg,rgba(8,34,20,.78),rgba(3,12,7,.6));
+  transition:border-color .3s,box-shadow .3s}
+.status-card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;border-radius:20px 20px 0 0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,255,102,.7),transparent)}
+.status-card.active{border-color:rgba(0,255,102,.6);
+  box-shadow:0 20px 44px rgba(0,0,0,.45),0 0 46px rgba(0,255,102,.2),inset 0 1px 0 rgba(255,255,255,.07)}
+.status-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line-2);
+  background:rgba(0,255,102,.05);font-family:var(--mono);font-size:10px;letter-spacing:.14em;font-weight:700;
+  color:var(--g-soft);text-transform:uppercase}
+.badge .b-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--g-mid)}
+.badge.on{background:linear-gradient(100deg,#00ff66,#00e6a0);border-color:transparent;color:#00180a;
+  box-shadow:0 0 22px rgba(0,255,102,.55),inset 0 1px 0 rgba(255,255,255,.35);animation:onGlow 1.8s ease-in-out infinite}
+.badge.on .b-dot{background:#00180a;box-shadow:none;animation:pulse 1s ease-in-out infinite}
+@keyframes onGlow{50%{box-shadow:0 0 10px rgba(0,255,102,.32),inset 0 1px 0 rgba(255,255,255,.3)}}
+.badge.warn{border-color:rgba(0,255,102,.34);color:var(--g)}
+.badge.off{border-color:rgba(0,255,102,.16);color:var(--g-dim)}
+.badge.off .b-dot{background:var(--g-mute)}
+.link{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px dashed rgba(0,255,102,.28);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--g-dim)}
+.link i{width:7px;height:7px;border-radius:50%;background:var(--g-mute);flex:0 0 auto}
+.link.up{color:var(--g-soft);border-color:rgba(0,255,102,.35);border-style:solid;background:rgba(0,255,102,.05)}
+.link.up i{background:var(--g);box-shadow:0 0 9px var(--g)}
+.link.down{color:var(--g-dim);border-color:rgba(0,255,102,.18)}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.stat{position:relative;min-width:0;padding:10px 9px 9px 11px;border-radius:13px;border:1px solid rgba(0,255,102,.16);
+  background:linear-gradient(160deg,rgba(0,255,102,.07),rgba(0,255,102,.015));overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--g),transparent);opacity:.7}
+.stat span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--g-dim);text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat strong{display:block;margin-top:5px;font-family:var(--sans);font-size:16px;font-weight:800;color:var(--g-soft);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.status-card.active .stat strong{color:var(--g);text-shadow:0 0 12px rgba(0,255,102,.5)}
+.activity{height:6px;margin-top:12px;border-radius:999px;border:1px solid rgba(0,255,102,.24);background:rgba(0,12,6,.6);
+  position:relative;overflow:hidden}
+.activity i{display:block;height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,transparent,var(--g) 30%,#b0ffd4 50%,var(--g) 70%,transparent);background-size:200% 100%}
+.status-card.active .activity i{width:100%;animation:scan 1.2s linear infinite;box-shadow:0 0 12px rgba(0,255,102,.55)}
+@keyframes scan{from{background-position:200% 0}to{background-position:-200% 0}}
+.status-note{margin:11px 0 0;font-size:11px;line-height:1.7;color:var(--g-soft)}
+.status-note b{color:var(--g)}
+
+/* ---------- passos ---------- */
+.steps{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0 2px}
+.step{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(4,16,10,.45);font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--g-dim);text-transform:uppercase}
+.step b{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
+  background:linear-gradient(140deg,rgba(0,255,102,.28),rgba(0,255,102,.08));border:1px solid rgba(0,255,102,.42);
+  color:var(--g);font-size:10px;font-family:var(--mono)}
+
+/* ---------- payloads ---------- */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mode{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;text-align:left;cursor:pointer;
+  padding:12px 11px 11px;border-radius:16px;border:1px solid rgba(0,255,102,.18);
+  background:linear-gradient(160deg,rgba(0,255,102,.07),rgba(0,255,102,.015));color:var(--g-soft);
+  transition:transform .18s ease,border-color .2s,box-shadow .2s,background .2s}
+.mode:hover:not(:disabled){border-color:rgba(0,255,102,.5);background:linear-gradient(160deg,rgba(0,255,102,.12),rgba(0,255,102,.03));
+  transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.3),0 0 22px rgba(0,255,102,.1)}
+.mode .m-code{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--g-dim);font-weight:700}
+.mode .m-name{font-family:var(--sans);font-size:14px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--g);text-shadow:0 0 10px rgba(0,255,102,.3)}
+.mode .m-desc{font-family:var(--mono);font-size:9.5px;line-height:1.5;color:var(--g-dim)}
+.mode.sel{background:linear-gradient(140deg,#00ff66,#00e6a0 60%,#00ffb2);border-color:transparent;
+  box-shadow:0 12px 28px rgba(0,255,102,.3),0 0 0 1px rgba(0,255,102,.6),inset 0 1px 0 rgba(255,255,255,.4);transform:translateY(-1px)}
+.mode.sel::after{content:"";position:absolute;right:10px;top:11px;width:7px;height:7px;border-radius:50%;
+  background:#00180a;box-shadow:0 0 0 3px rgba(0,20,8,.16)}
+.mode.sel .m-code,.mode.sel .m-name,.mode.sel .m-desc{color:#00180a;text-shadow:none}
+.mode.sel .m-code{color:#0a4b1c}
+.mode:disabled{opacity:.42;cursor:not-allowed}
+.mode.sel:disabled{opacity:.85}
+
+.selection{margin-top:12px;padding:11px 12px;border-radius:14px;border:1px solid rgba(0,255,102,.16);border-left:3px solid var(--g);
+  background:linear-gradient(90deg,rgba(0,255,102,.08),rgba(0,255,102,.02))}
+.selection .s-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.selection .s-lab{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;color:var(--g-dim);text-transform:uppercase}
+.selection strong{font-family:var(--sans);font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--g)}
+.selection p{margin:5px 0 0;font-size:11px;line-height:1.65;color:var(--g-soft)}
+
+/* ---------- intensidade ---------- */
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.level{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:11px 4px 10px;border-radius:16px;cursor:pointer;
+  border:1px solid rgba(0,255,102,.18);background:linear-gradient(160deg,rgba(0,255,102,.07),rgba(0,255,102,.015));color:var(--g-soft);
+  transition:transform .18s ease,border-color .2s,box-shadow .2s,background .2s}
+.level b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
+  border:1px solid rgba(0,255,102,.35);background:rgba(0,255,102,.08);color:var(--g);font-family:var(--mono);font-size:11px}
+.level span{font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--g);text-transform:uppercase}
+.level small{font-family:var(--mono);font-size:9px;color:var(--g-dim);letter-spacing:.04em}
+.level:hover:not(:disabled){border-color:rgba(0,255,102,.5);background:linear-gradient(160deg,rgba(0,255,102,.12),rgba(0,255,102,.03));
+  transform:translateY(-1px)}
+.level.sel{background:linear-gradient(140deg,#00ff66,#00e6a0 60%,#00ffb2);border-color:transparent;
+  box-shadow:0 12px 28px rgba(0,255,102,.3),0 0 0 1px rgba(0,255,102,.6),inset 0 1px 0 rgba(255,255,255,.4);transform:translateY(-1px)}
+.level.sel b{background:rgba(0,24,10,.9);border-color:#00180a;color:var(--g)}
+.level.sel span,.level.sel small{color:#00180a}
+.level:disabled{opacity:.42;cursor:not-allowed}
+.level.sel:disabled{opacity:.85}
+.hint{margin:12px 0 0;font-family:var(--mono);font-size:10px;line-height:1.7;letter-spacing:.03em;color:var(--g-dim)}
+.hint b{color:var(--g);text-shadow:0 0 8px rgba(0,255,102,.4)}
+
+/* ---------- ações ---------- */
+.actions{display:grid;grid-template-columns:1.45fr 1fr;gap:10px;margin:18px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:17px 8px;border-radius:16px;cursor:pointer;
+  font-family:var(--sans);font-size:13.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid var(--line-2);transition:transform .18s ease,box-shadow .2s,filter .2s,background .2s}
+.btn-start{background:linear-gradient(100deg,#00ff66,#00e6a0 52%,#00ff66);background-size:200% 100%;color:#00180a;border-color:transparent;
+  box-shadow:0 14px 34px rgba(0,255,102,.3),inset 0 1px 0 rgba(255,255,255,.4);animation:ctaFlow 5.5s ease-in-out infinite}
+.btn-start:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px);
+  box-shadow:0 18px 42px rgba(0,255,102,.42),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-stop{background:rgba(0,255,102,.06);color:var(--g);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn-stop:hover:not(:disabled){background:rgba(0,255,102,.12);box-shadow:0 0 24px rgba(0,255,102,.25);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none;filter:saturate(.4)}
+@keyframes ctaFlow{50%{background-position:100% 0}}
+
+/* ---------- console ---------- */
+.console-card{padding:0;overflow:hidden}
+.console-card summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 16px;
+  cursor:pointer;user-select:none}
+.console-card summary::-webkit-details-marker{display:none}
+.console-card summary::after{content:"+";display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+  border-radius:50%;border:1px solid var(--line-2);color:var(--g);font-weight:900;font-size:15px;line-height:1;
+  background:rgba(0,255,102,.06);flex:0 0 auto}
+.console-card[open] summary::after{content:"–"}
+.console-card summary h2{margin:0;pointer-events:none}
+.console-card summary .hint-inline{margin-left:auto}
+.log{height:200px;overflow-y:auto;padding:11px 13px;border-top:1px solid rgba(0,255,102,.14);
+  background:rgba(0,10,5,.55);font-size:11px;line-height:1.7;color:var(--g-soft);
+  scrollbar-width:thin;scrollbar-color:var(--g-mid) transparent}
+.log div{white-space:pre-wrap;word-break:break-word}
+.log .t{color:var(--g-mute)}
+.log .hi{color:var(--g);font-weight:700;text-shadow:0 0 8px rgba(0,255,102,.45)}
+.log .err{color:#eaffef;font-weight:700;text-shadow:0 0 10px var(--g)}
+
+.note{margin:18px 0 6px;padding:4px 0 4px 13px;border-left:2px solid var(--g-mid);
+  font-size:10.5px;line-height:1.75;color:var(--g-dim)}
+
+/* ---------- rodapé ---------- */
+footer{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;
+  display:flex;align-items:center;justify-content:center;gap:10px;max-width:calc(100vw - 24px);
+  padding:10px 16px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(3,12,7,.72);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:0 12px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06),0 0 26px rgba(0,255,102,.08);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--g-dim);white-space:nowrap}
+footer b{font-family:var(--sans);color:var(--g);font-weight:800;letter-spacing:.15em;text-transform:uppercase;
+  text-shadow:0 0 12px rgba(0,255,102,.7)}
+.f-line{flex:0 0 auto;width:5px;height:5px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g)}
+
+@media (max-width:560px){
+  .card{padding:16px 13px 15px}
+  .console-card{padding:0}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .actions{grid-template-columns:1fr}
+  .btn{padding:15px 8px}
+  .mode .m-desc{font-size:9px}
+  .status-head{gap:7px}
+}
+@media (max-width:380px){
+  .nav a{font-size:8.5px;letter-spacing:.05em;gap:5px;padding:10px 2px}
+  .nav a .ico svg{width:12px;height:12px}
+  .steps{gap:6px}
+  .step{font-size:8.5px;letter-spacing:.06em;padding-right:9px}
+  .levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat strong{font-size:15px}
+  footer{font-size:10px;letter-spacing:.08em;padding:9px 13px;gap:8px}
+  footer b{letter-spacing:.11em}
+}
+@media (prefers-reduced-motion:reduce){
+  #matrix,.aurora i{display:none}
+  .led,.badge.on,.badge.on .b-dot,.status-card.active .activity i,.btn-start{animation:none}
+  .mode,.level,.btn,.status-card{transition:none}
+}
+</style>
+<script>
+
+(function(){
+  'use strict';
+  var NAMES = ['FLOOD','APPLE','SAMSUNG','WINDOWS','ANDROID','TODOS'];
+  var RATE = { 1: 4, 2: 10, 3: 25, 4: 80 };
+  var st = { running: false, mode: 1, intensity: 2, startedAt: 0, elapsed: 0, adv0: 0 };
+  function snapshot(){
+    var elapsed = st.running ? (Date.now() - st.startedAt) / 1000 : st.elapsed;
+    var el = Math.floor(Math.max(0, elapsed));
+    var adv = st.adv0 + (st.running ? Math.floor(Math.max(0, elapsed) * (RATE[st.intensity] || 10)) : 0);
+    return {
+      running: st.running, mode: st.mode, mode_name: NAMES[st.mode] || 'APPLE',
+      intensity: st.intensity, adv: adv, elapsed: el,
+      heap: 186000 - ((adv * 7) % 900)
+    };
+  }
+  function FakeXHR(){
+    this.method = 'GET'; this.url = ''; this.responseType = ''; this.response = null; this.responseText = '';
+    this.status = 0; this.timeout = 0; this.onload = null; this.onerror = null; this.ontimeout = null;
+  }
+  FakeXHR.prototype.open = function(method, url){ this.method = method; this.url = String(url).split('?')[0]; };
+  FakeXHR.prototype.setRequestHeader = function(){};
+  FakeXHR.prototype.send = function(body){
+    var self = this;
+    setTimeout(function(){
+      if (self.url === '/ble/status') {
+        self.status = 200;
+        self.responseText = JSON.stringify(snapshot());
+        if (self.onload) self.onload();
+      } else if (self.url === '/ble/start') {
+        if (st.running) { self.status = 409; }
+        else {
+          var u8 = new Uint8Array(body || new ArrayBuffer(2));
+          st.mode = u8[0] || 0; st.intensity = u8[1] || 2;
+          st.running = true; st.startedAt = Date.now(); st.elapsed = 0; st.adv0 = 0;
+          self.status = 200;
+        }
+        if (self.onload) self.onload();
+      } else if (self.url === '/ble/stop') {
+        if (st.running) {
+          var elapsed = Math.max(0, (Date.now() - st.startedAt) / 1000);
+          st.elapsed = elapsed;
+          st.adv0 = st.adv0 + Math.floor(elapsed * (RATE[st.intensity] || 10));
+          st.running = false;
+        }
+        self.status = 200; if (self.onload) self.onload();
+      } else {
+        self.status = 404; if (self.onerror) self.onerror();
+      }
+    }, 50);
+  };
+  window.XMLHttpRequest = FakeXHR;
+})();
+
+</script>
+</head>
+<body>
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="crt" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="brand"><span class="led"></span><span>root@esp32-wroom://ble_flood</span></span>
+    <span class="ver">v2.0 &middot; preview</span>
+  </div>
+</header>
+
+<main>
+  <header class="hero">
+    <div class="kicker"><span class="k-dot"></span>M&oacute;dulo 02 // BLE 37/38/39<span class="k-dot"></span></div>
+    <h1 class="name">WHOAMI <span class="sl">BLUETOOTH</span></h1>
+    <p class="tagline">Flood de advertising BLE + popups de pareamento &middot; canais 37/38/39 &middot; sem limite de tempo<br>rede <b>Crowley</b> &middot; senha <b>Crowley1-</b> &middot; controle em <b>192.168.4.1/ble</b></p>
+    <nav class="nav" aria-label="Escolha do m&oacute;dulo">
+      <a href="inicio.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9h13v-9"/></svg></span> In&iacute;cio</a>
+      <a href="wifi.html"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor" stroke="none"/></svg></span> Wi-Fi</a>
+      <a href="bluetooth.html" class="sel" aria-current="page"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7.5l10 9L12 21V3l5 4.5-10 9"/></svg></span> Bluetooth</a>
+    </nav>
+  </header>
+
+  <section class="card status-card" id="statusCard" aria-live="polite">
+    <div class="status-head">
+      <span class="badge off" id="stateBadge"><span class="b-dot"></span><span id="stateText">DESCONECTADO</span></span>
+      <span class="link down" id="linkBadge"><i></i><span id="linkText">procurando ESP32...</span></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Tempo ativo</span><strong id="statTime">0s</strong></div>
+      <div class="stat"><span>Ciclos de adv</span><strong id="statCycles">0</strong></div>
+      <div class="stat"><span>Payload ativo</span><strong id="statMode">&mdash;</strong></div>
+      <div class="stat"><span>Intensidade</span><strong id="statInt">&mdash;</strong></div>
+    </div>
+    <div class="activity" aria-hidden="true"><i></i></div>
+    <p class="status-note" id="statusNote">Conecte-se ao Wi-Fi <b>Crowley</b> (senha <b>Crowley1-</b>) e abra <b>192.168.4.1/ble</b> para controlar o ESP32.</p>
+  </section>
+
+  <div class="steps" aria-hidden="true">
+    <span class="step"><b>1</b> escolha o payload</span>
+    <span class="step"><b>2</b> escolha a intensidade</span>
+    <span class="step"><b>3</b> toque em iniciar</span>
+  </div>
+
+  <section class="card" aria-labelledby="payloadTitle">
+    <div class="card-head">
+      <h2 id="payloadTitle"><span class="num">01</span> Payload</h2>
+      <span class="hint-inline">o que aparece nos aparelhos por perto</span>
+    </div>
+    <div class="modes" id="modes" role="group" aria-label="Escolha do payload">
+      <button type="button" class="mode" data-mode="0">
+        <span class="m-code">RND</span><span class="m-name">FLOOD</span>
+        <span class="m-desc">Advertising aleat&oacute;rio, sem popup espec&iacute;fico</span>
+      </button>
+      <button type="button" class="mode sel" data-mode="1">
+        <span class="m-code">APPLE</span><span class="m-name">APPLE</span>
+        <span class="m-desc">Popup de AirPods / Beats em iPhone e Mac</span>
+      </button>
+      <button type="button" class="mode" data-mode="2">
+        <span class="m-code">SAMS</span><span class="m-name">SAMSUNG</span>
+        <span class="m-desc">Popup de Galaxy Watch / Buds em celulares Samsung</span>
+      </button>
+      <button type="button" class="mode" data-mode="3">
+        <span class="m-code">WIN</span><span class="m-name">WINDOWS</span>
+        <span class="m-desc">Popup Swift Pair em PCs Windows</span>
+      </button>
+      <button type="button" class="mode" data-mode="4">
+        <span class="m-code">AND</span><span class="m-name">ANDROID</span>
+        <span class="m-desc">Popup Fast Pair em celulares Android</span>
+      </button>
+      <button type="button" class="mode" data-mode="5">
+        <span class="m-code">MIX</span><span class="m-name">TODOS</span>
+        <span class="m-desc">Alterna entre todos os payloads a cada ciclo</span>
+      </button>
+    </div>
+    <div class="selection" aria-live="polite">
+      <div class="s-top"><span class="s-lab">Selecionado</span><strong id="modeSummary">APPLE</strong></div>
+      <p id="modeExplain">Dispara popups de AirPods/Beats em iPhones, iPads e Macs por perto.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="intTitle">
+    <div class="card-head">
+      <h2 id="intTitle"><span class="num">02</span> Intensidade</h2>
+      <span class="hint-inline">velocidade e for&ccedil;a do flood</span>
+    </div>
+    <div class="levels" id="levels" role="group" aria-label="Escolha da intensidade">
+      <button type="button" class="level" data-lvl="1"><b>1</b><span>BAIXO</span><small>250 ms</small></button>
+      <button type="button" class="level sel" data-lvl="2"><b>2</b><span>M&Eacute;DIO</span><small>100 ms</small></button>
+      <button type="button" class="level" data-lvl="3"><b>3</b><span>ALTO</span><small>40 ms</small></button>
+      <button type="button" class="level" data-lvl="4"><b>4</b><span>INSANO</span><small>12 ms</small></button>
+    </div>
+    <div class="selection" aria-live="polite">
+      <div class="s-top"><span class="s-lab">Selecionado</span><strong id="intSummary">M&Eacute;DIO &middot; 100 ms</strong></div>
+      <p id="intExplain">Equil&iacute;brio entre alcance e agressividade. Bom para testes r&aacute;pidos.</p>
+    </div>
+    <p class="hint">// <b>Sem limite de tempo</b> &mdash; o flood roda at&eacute; voc&ecirc; tocar em <b>PARAR FLOOD</b> (ou resetar o ESP32).</p>
+  </section>
+
+  <section class="actions" aria-label="Controles do flood">
+    <button type="button" id="btnStart" class="btn btn-start" disabled>&#9654; INICIAR FLOOD</button>
+    <button type="button" id="btnStop" class="btn btn-stop" disabled>&#9632; PARAR FLOOD</button>
+  </section>
+
+  <details class="card console-card">
+    <summary>
+      <h2><span class="num">03</span> Console</h2>
+      <span class="hint-inline" id="logCount">0 eventos</span>
+    </summary>
+    <div id="log" class="log" aria-live="polite"></div>
+  </details>
+
+  <p class="note">// Use somente em dispositivos e ambientes pr&oacute;prios ou com autoriza&ccedil;&atilde;o escrita. BLE n&atilde;o tem &ldquo;deauth&rdquo; real: este m&oacute;dulo faz flood de advertising nos canais 37/38/39 com payloads de popup. Interfer&ecirc;ncia em comunica&ccedil;&otilde;es de r&aacute;dio pode violar a legisla&ccedil;&atilde;o vigente.</p>
+</main>
+
+<footer>
+  <span class="f-line"></span>
+  <span>Created for <b>Michael Medellin</b></span>
+  <span class="f-line r"></span>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  var MODES = [
+    { name:'FLOOD',   code:'RND',   short:'FLOOD',
+      desc:'Enche os canais 37/38/39 com advertising aleat\u00f3rio. Sem popup em aparelhos espec\u00edficos.' },
+    { name:'APPLE',   code:'APPLE', short:'APPLE',
+      desc:'Dispara popups de AirPods/Beats (Continuity) em iPhones, iPads e Macs por perto.' },
+    { name:'SAMSUNG', code:'SAMS',  short:'SAMSUNG',
+      desc:'Dispara popups de Galaxy Watch/Buds (Easy Setup) em celulares Samsung por perto.' },
+    { name:'WINDOWS', code:'WIN',   short:'WINDOWS',
+      desc:'Dispara popups Swift Pair (mouse, teclado, headset) em PCs Windows por perto.' },
+    { name:'ANDROID', code:'AND',   short:'ANDROID',
+      desc:'Dispara popups Fast Pair (fones e caixas de som) em celulares Android por perto.' },
+    { name:'TODOS',   code:'MIX',   short:'ALL',
+      desc:'Alterna aleatoriamente entre Apple, Samsung, Windows, Android e Flood a cada ciclo.' }
+  ];
+
+  var LEVELS = [
+    null,
+    { name:'BAIXO',  ms:250, long:'BAIXO \u00b7 250 ms',
+      desc:'Mais suave e discreto: um ciclo a cada 250 ms e advertising a cada 250 ms.' },
+    { name:'M\u00c9DIO', ms:100, long:'M\u00c9DIO \u00b7 100 ms',
+      desc:'Equil\u00edbrio entre alcance e agressividade. Bom para testes r\u00e1pidos.' },
+    { name:'ALTO',   ms:40,  long:'ALTO \u00b7 40 ms',
+      desc:'Forte: um ciclo a cada 40 ms e advertising no intervalo m\u00ednimo (20 ms).' },
+    { name:'INSANO', ms:12,  long:'INSANO \u00b7 12 ms',
+      desc:'M\u00e1xima press\u00e3o: ciclo a cada 12 ms. O Wi-Fi da rede Crowley pode ficar lento.' }
+  ];
+
+  var IS_PREVIEW = false; /* preview local com mock */
+  var selMode = 1, selIntensity = 2;
+  var running = false, linkUp = null, pollBusy = false, lastTelemetry = 0;
+  var logCount = 0;
+
+  function $(id){ return document.getElementById(id); }
+  function setText(id, txt){ var el = $(id); if (el.textContent !== txt) el.textContent = txt; }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  function fmtElapsed(sec){
+    sec = Math.max(0, sec | 0);
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    if (h > 0) return h + 'h ' + pad2(m) + 'm';
+    if (m > 0) return m + 'm ' + pad2(s) + 's';
+    return s + 's';
+  }
+
+  function log(msg, cls){
+    var box = $('log');
+    var row = document.createElement('div');
+    var n = new Date();
+    var t = document.createElement('span');
+    t.className = 't';
+    t.textContent = '[' + pad2(n.getHours()) + ':' + pad2(n.getMinutes()) + ':' + pad2(n.getSeconds()) + '] ';
+    var m = document.createElement('span');
+    if (cls) m.className = cls;
+    m.textContent = msg;
+    row.appendChild(t);
+    row.appendChild(m);
+    box.appendChild(row);
+    while (box.childNodes.length > 100) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+    logCount++;
+    setText('logCount', logCount + (logCount === 1 ? ' evento' : ' eventos'));
+  }
+
+  function modeButtons(){ return document.querySelectorAll('.mode'); }
+  function levelButtons(){ return document.querySelectorAll('.level'); }
+
+  function updateModeUI(idx, logChange){
+    selMode = idx;
+    var meta = MODES[idx] || MODES[0];
+    Array.prototype.forEach.call(modeButtons(), function(b){
+      b.classList.toggle('sel', parseInt(b.getAttribute('data-mode'), 10) === idx);
+      b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-mode'), 10) === idx ? 'true' : 'false');
+    });
+    setText('modeSummary', meta.name);
+    setText('modeExplain', meta.desc);
+    if (logChange) log('payload selecionado: ' + meta.name);
+  }
+
+  function updateLevelUI(lvl, logChange){
+    selIntensity = lvl;
+    var meta = LEVELS[lvl] || LEVELS[2];
+    Array.prototype.forEach.call(levelButtons(), function(b){
+      b.classList.toggle('sel', parseInt(b.getAttribute('data-lvl'), 10) === lvl);
+      b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-lvl'), 10) === lvl ? 'true' : 'false');
+    });
+    setText('intSummary', meta.long);
+    setText('intExplain', meta.desc);
+    if (logChange) log('intensidade selecionada: ' + meta.name + ' (' + meta.ms + ' ms)');
+  }
+
+  function lockControls(locked){
+    Array.prototype.forEach.call(modeButtons(), function(b){ b.disabled = locked; });
+    Array.prototype.forEach.call(levelButtons(), function(b){ b.disabled = locked; });
+  }
+
+  function refreshButtons(){
+    var online = (linkUp === true);
+    $('btnStart').disabled = !online || running;
+    $('btnStop').disabled = !online || !running;
+  }
+
+  function setLink(up, customText){
+    if (up === linkUp && !customText) return;
+    linkUp = up;
+    var badge = $('linkBadge');
+    badge.classList.toggle('up', up === true);
+    badge.classList.toggle('down', up !== true);
+    setText('linkText', up ? 'ESP32 conectado' : (customText || 'sem conex\u00e3o com o ESP32'));
+    if (up) log('> link com o ESP32 estabelecido em 192.168.4.1', 'hi');
+    else log('! ' + (customText || 'link perdido \u2014 reconectando \u00e0 rede Crowley...'), 'err');
+    refreshButtons();
+  }
+
+  function setStateVisual(){
+    var card = $('statusCard');
+    var badge = $('stateBadge');
+    card.classList.toggle('active', running);
+    badge.classList.remove('on', 'off', 'warn');
+    if (IS_PREVIEW && !running) {
+      badge.classList.add('warn');
+      setText('stateText', 'MODO PREVIEW');
+      $('statusNote').innerHTML = 'Pr\u00e9-visualiza\u00e7\u00e3o local da interface. No ESP32, conecte-se ao Wi-Fi <b>Crowley</b> (senha <b>Crowley1-</b>) e abra <b>192.168.4.1/ble</b>.';
+    } else if (linkUp !== true) {
+      badge.classList.add('off');
+      setText('stateText', 'DESCONECTADO');
+      $('statusNote').innerHTML = 'Sem conex\u00e3o com o ESP32. Verifique se voc\u00ea est\u00e1 na rede Wi-Fi <b>Crowley</b> (senha <b>Crowley1-</b>) e recarregue a p\u00e1gina.';
+    } else if (running) {
+      badge.classList.add('on');
+      setText('stateText', 'FLOOD ATIVO');
+      $('statusNote').innerHTML = 'Flood em andamento <b>sem limite de tempo</b>. O Wi-Fi e o BLE dividem o mesmo r\u00e1dio: a rede Crowley pode ficar mais lenta. Toque em <b>PARAR FLOOD</b> para encerrar.';
+    } else {
+      badge.classList.add('warn');
+      setText('stateText', 'PRONTO');
+      $('statusNote').innerHTML = 'Escolha o payload e a intensidade e toque em <b>INICIAR FLOOD</b>. O flood roda at\u00e9 voc\u00ea tocar em <b>PARAR FLOOD</b>.';
+    }
+  }
+
+  function applyStatus(st){
+    var wasUp = (linkUp === true);
+    setLink(true);
+    if (!wasUp) setStateVisual();
+    setText('statTime', fmtElapsed(st.elapsed));
+    setText('statCycles', String(st.adv));
+    var modeMeta = MODES[st.mode] || { short: st.mode_name || '?' };
+    var lvlMeta = LEVELS[st.intensity] || { name: '?' };
+    setText('statMode', modeMeta.short);
+    setText('statInt', lvlMeta.name);
+
+    if (st.running) {
+      if (st.mode !== selMode) updateModeUI(st.mode, false);
+      if (st.intensity !== selIntensity) updateLevelUI(st.intensity, false);
+    }
+
+    if (st.running !== running) {
+      running = st.running;
+      lockControls(running);
+      setStateVisual();
+      refreshButtons();
+      if (running) {
+        log('>> FLOOD ATIVO // ' + (MODES[st.mode] ? MODES[st.mode].name : st.mode_name)
+            + ' // ' + lvlMeta.name + ' // sem limite de tempo', 'hi');
+      } else {
+        log('>> FLOOD PARADO // ciclos totais: ' + st.adv, 'hi');
+      }
+    }
+
+    if (st.running) {
+      var now = Date.now();
+      if (now - lastTelemetry > 5000) {
+        lastTelemetry = now;
+        log('.. tx ' + st.adv + ' ciclos // ' + fmtElapsed(st.elapsed) + ' // '
+            + (MODES[st.mode] ? MODES[st.mode].name : '?') + ' ' + lvlMeta.name + ' // heap ' + st.heap + ' B');
+      }
+    }
+  }
+
+  function poll(){
+    if (IS_PREVIEW || pollBusy) return;
+    pollBusy = true;
+    var x = new XMLHttpRequest();
+    x.open('GET', '/ble/status', true);
+    x.timeout = 1500;
+    x.onload = function(){
+      pollBusy = false;
+      if (x.status !== 200) { if (linkUp !== false) { setLink(false); setStateVisual(); } return; }
+      var st;
+      try { st = JSON.parse(x.responseText); } catch (e) { if (linkUp !== false) { setLink(false); setStateVisual(); } return; }
+      applyStatus(st);
+    };
+    x.onerror = function(){ pollBusy = false; if (linkUp !== false) { setLink(false); setStateVisual(); } };
+    x.ontimeout = function(){ pollBusy = false; if (linkUp !== false) { setLink(false); setStateVisual(); } };
+    x.send();
+  }
+
+  function post(path, body, cb){
+    var x = new XMLHttpRequest();
+    x.open('POST', path, true);
+    x.timeout = 6000;
+    x.onload = function(){ cb((x.status >= 200 && x.status < 300) ? null : ('HTTP ' + x.status)); };
+    x.onerror = function(){ cb('sem resposta do ESP32'); };
+    x.ontimeout = function(){ cb('tempo esgotado'); };
+    x.send(body || null);
+  }
+
+  function startAttack(){
+    if (linkUp !== true) { log('! sem conex\u00e3o com o ESP32', 'err'); return; }
+    if (running) return;
+    var b = new Uint8Array(2);
+    b[0] = selMode; b[1] = selIntensity;
+    var meta = MODES[selMode], lvl = LEVELS[selIntensity];
+    var t0 = Date.now();
+    log('> ./ble_deauth --mode ' + meta.name + ' --power ' + lvl.name + ' --no-timeout', 'hi');
+    $('btnStart').disabled = true;
+    post('/ble/start', b.buffer, function(err){
+      if (err) { log('! falha ao iniciar: ' + err, 'err'); refreshButtons(); return; }
+      log('> comando aceito em ' + (Date.now() - t0) + ' ms // aguardando stack BLE...');
+      lastTelemetry = 0;
+      setTimeout(poll, 160);
+    });
+  }
+
+  function stopAttack(){
+    if (linkUp !== true) { log('! sem conex\u00e3o com o ESP32', 'err'); return; }
+    if (!running) return;
+    log('> ./ble_deauth --stop', 'hi');
+    $('btnStop').disabled = true;
+    post('/ble/stop', null, function(err){
+      if (err) log('! falha ao parar: ' + err, 'err');
+      setTimeout(poll, 160);
+    });
+  }
+
+  /* ------------------------------ controles ------------------------------ */
+  Array.prototype.forEach.call(modeButtons(), function(b){
+    b.addEventListener('click', function(){
+      if (running) return;
+      updateModeUI(parseInt(b.getAttribute('data-mode'), 10), true);
+    });
+  });
+
+  Array.prototype.forEach.call(levelButtons(), function(b){
+    b.addEventListener('click', function(){
+      if (running) return;
+      updateLevelUI(parseInt(b.getAttribute('data-lvl'), 10), true);
+    });
+  });
+
+  $('btnStart').addEventListener('click', startAttack);
+  $('btnStop').addEventListener('click', stopAttack);
+
+  /* ------------------------------ matrix rain ------------------------------ */
+  (function(){
+    var canvas = $('matrix');
+    if (!canvas || !canvas.getContext) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    var ctx = canvas.getContext('2d');
+    var chars = '01\u30a2\u30a4\u30a6\u30a8\u30aa\u30ab\u30ad\u30af\u30b1\u30b3\u30b5\u30b7\u30b9<>{}[]/\\$#@%&*+=';
+    var size = 14, cols = 0, drops = [];
+    function resize(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      cols = Math.ceil(canvas.width / size);
+      drops = [];
+      for (var i = 0; i < cols; i++) drops[i] = Math.floor(Math.random() * (canvas.height / size));
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    setInterval(function(){
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff41';
+      ctx.font = size + 'px monospace';
+      for (var i = 0; i < cols; i++) {
+        ctx.fillText(chars.charAt(Math.floor(Math.random() * chars.length)), i * size, drops[i] * size);
+        if (drops[i] * size > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }, 60);
+  })();
+
+  /* ------------------------------ boot ------------------------------ */
+  updateModeUI(selMode, false);
+  updateLevelUI(selIntensity, false);
+  lockControls(false);
+  setStateVisual();
+  refreshButtons();
+
+  log('root@esp32-wroom:~# ./ble_deauth --ui', 'hi');
+  log('BLE Flood Module v2.0 // Crowley', 'hi');
+  log('stack: ESP-IDF 4.1 + Bluedroid (BLE only) // canais 37/38/39');
+
+  if (IS_PREVIEW) {
+    setLink(false, 'preview local');
+    setStateVisual();
+    log('modo preview local: os bot\u00f5es de a\u00e7\u00e3o ficam ativos somente no ESP32');
+  } else {
+    log('aguardando conex\u00e3o com o ESP32 na rede Crowley (192.168.4.1)...');
+    setStateVisual();
+    poll();
+    setInterval(poll, 500);
+  }
+})();
+</script>
+</body>
+</html>

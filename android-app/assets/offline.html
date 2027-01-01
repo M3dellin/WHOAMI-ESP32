@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Crowley Tool — sem conexão com o ESP32</title>
+<style>
+:root{--g:#00ff41;--g2:#00b32e;--g3:#0b5c24;--soft:#7dffb0;--dim:#3d8f58;--bg:#000}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--g);
+  font-family:ui-monospace,"Cascadia Mono","Consolas","Courier New",monospace}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#matrix{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.10;pointer-events:none}
+.crt{position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 3px)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(0,255,65,.10),transparent 70%)}
+main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:22px 16px 110px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:10.5px;letter-spacing:.12em;color:var(--soft);text-transform:uppercase}
+.topline .brand{display:flex;align-items:center;gap:7px}
+.led{width:8px;height:8px;border-radius:50%;background:#ffb000;box-shadow:0 0 10px #ffb000}
+h1{margin:26px 0 0;text-align:center;font-size:clamp(30px,10vw,46px);letter-spacing:.05em;line-height:1;font-weight:900;
+  text-shadow:0 0 6px var(--g),0 0 22px rgba(0,255,65,.65),0 0 64px rgba(0,255,65,.32)}
+h1 span{color:#000;background:var(--g);padding:0 .05em;text-shadow:none}
+.nameplate{margin:18px auto 0;text-align:center;padding:11px 10px 10px;
+  border-top:1px solid rgba(0,255,65,.45);border-bottom:1px solid rgba(0,255,65,.45);
+  background:linear-gradient(90deg,transparent,rgba(0,255,65,.08) 20%,rgba(0,255,65,.13) 50%,rgba(0,255,65,.08) 80%,transparent)}
+.nameplate .np-lab{display:block;font-size:9.5px;letter-spacing:.55em;color:var(--g2);margin-bottom:4px}
+.nameplate strong{display:block;font-size:clamp(20px,6.4vw,28px);font-weight:900;letter-spacing:.16em;
+  color:var(--g);text-transform:uppercase;text-shadow:0 0 6px var(--g),0 0 20px rgba(0,255,65,.85)}
+.card{position:relative;margin:20px 0 0;padding:16px 14px 16px;border:1px solid rgba(0,255,65,.45);
+  background:rgba(0,14,4,.86);box-shadow:0 0 20px rgba(0,255,65,.10),inset 0 0 28px rgba(0,255,65,.04)}
+.card::before,.card::after{content:"";position:absolute;width:11px;height:11px;pointer-events:none}
+.card::before{left:-1px;top:-1px;border-left:2px solid var(--g);border-top:2px solid var(--g)}
+.card::after{right:-1px;bottom:-1px;border-right:2px solid var(--g);border-bottom:2px solid var(--g)}
+.status{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;color:var(--soft);text-transform:uppercase;font-weight:700}
+.status .dot{width:9px;height:9px;border-radius:50%;background:#ffb000;box-shadow:0 0 10px #ffb000;animation:pulse 1.4s infinite;flex:0 0 auto}
+@keyframes pulse{50%{opacity:.3}}
+.card h2{margin:12px 0 0;font-size:16px;letter-spacing:.08em;color:var(--g);line-height:1.3;
+  text-shadow:0 0 8px rgba(0,255,65,.55)}
+.card p{margin:9px 0 0;font-size:12px;line-height:1.7;color:var(--soft)}
+.card p b{color:var(--g)}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px}
+.steps li{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.55;color:var(--soft);
+  padding:9px 10px;border:1px solid rgba(0,255,65,.22);background:rgba(0,255,65,.045)}
+.steps li b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  background:rgba(0,255,65,.18);color:var(--g);font-size:11px;font-weight:900}
+.steps li strong{color:var(--g)}
+.actions{display:grid;gap:9px;margin:16px 0 0}
+button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px 10px;
+  font:inherit;font-size:13px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;
+  border:1px solid var(--g);border-radius:0;transition:transform .1s ease,background .12s ease}
+button:active{transform:scale(.985)}
+.btn-primary{background:var(--g);color:#000;box-shadow:0 0 24px rgba(0,255,65,.55)}
+.btn-secondary{background:rgba(0,18,5,.9);color:var(--g);box-shadow:inset 0 0 18px rgba(0,255,65,.10)}
+.hint{margin:14px 0 0;font-size:10.5px;line-height:1.7;color:var(--g2);border-left:2px solid var(--g3);padding:4px 0 4px 10px}
+.hint b{color:var(--g)}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:11px 10px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,#000 58%,rgba(0,0,0,.88) 82%,transparent);
+  font-size:12.5px;letter-spacing:.14em;color:var(--soft);text-align:center}
+footer b{color:var(--g);font-weight:900;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 0 8px var(--g),0 0 20px rgba(0,255,65,.75)}
+.f-line{height:1px;flex:1;max-width:70px;background:linear-gradient(90deg,transparent,var(--g))}
+.f-line.r{background:linear-gradient(90deg,var(--g),transparent)}
+</style>
+</head>
+<body>
+<canvas id="matrix" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+
+<main>
+  <div class="topline">
+    <span class="brand"><span class="led"></span><span>root@crowley-app://offline</span></span>
+    <span>v2.0</span>
+  </div>
+  <h1>CROWLEY<span>://</span>APP</h1>
+  <div class="nameplate">
+    <span class="np-lab">CRIADO POR</span>
+    <strong>Michael Medellin</strong>
+  </div>
+
+  <section class="card">
+    <div class="status"><span class="dot"></span><span>ESP32 n&atilde;o encontrado</span></div>
+    <h2>N&atilde;o foi poss&iacute;vel falar com o ESP32 em 192.168.4.1</h2>
+    <p>O aplicativo precisa que o celular esteja conectado na rede Wi-Fi criada pelo ESP32-WROOM para abrir a interface de controle.</p>
+    <ol class="steps">
+      <li><b>1</b><span>Toque em <strong>ABRIR WI-FI DO CELULAR</strong> (ou abra as configura&ccedil;&otilde;es de Wi-Fi).</span></li>
+      <li><b>2</b><span>Conecte na rede <strong>Crowley</strong> usando a senha <strong>Crowley1-</strong>.</span></li>
+      <li><b>3</b><span>Volte para c&aacute; e toque em <strong>TENTAR NOVAMENTE</strong>.</span></li>
+    </ol>
+    <div class="actions">
+      <button type="button" class="btn-primary" onclick="openWifi()">&#9889; ABRIR WI-FI DO CELULAR</button>
+      <button type="button" class="btn-secondary" onclick="retry()">&#8635; TENTAR NOVAMENTE</button>
+    </div>
+    <p class="hint"><b>Dica:</b> o celular pode avisar que a rede <b>Crowley</b> &ldquo;n&atilde;o tem internet&rdquo;. Escolha <b>manter conex&atilde;o</b> / <b>usar mesmo sem internet</b> &mdash; o ESP32 n&atilde;o precisa de internet. Se o ESP32 estiver desligado, ligue-o e aguarde alguns segundos.</p>
+  </section>
+
+  <p class="hint">// Ao conectar, o app mostra a tela inicial para escolher <b>WI-FI</b> ou <b>BLUETOOTH</b>.</p>
+</main>
+
+<footer>
+  <span class="f-line"></span>
+  <span>Create for <b>Michael Medellin</b></span>
+  <span class="f-line r"></span>
+</footer>
+
+<script>
+function openWifi(){
+  if (window.CrowleyApp && window.CrowleyApp.openWifiSettings) { window.CrowleyApp.openWifiSettings(); }
+}
+function retry(){
+  if (window.CrowleyApp && window.CrowleyApp.retry) { window.CrowleyApp.retry(); }
+}
+(function(){
+  var canvas = document.getElementById('matrix');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var chars = '01\u30a2\u30a4\u30a6\u30a8\u30aa\u30ab\u30ad\u30af\u30b1\u30b3\u30b5\u30b7\u30b9<>{}[]/\\$#@%&*+=';
+  var size = 14, cols = 0, drops = [];
+  function resize(){
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    cols = Math.ceil(canvas.width / size); drops = [];
+    for (var i = 0; i < cols; i++) drops[i] = Math.floor(Math.random() * (canvas.height / size));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  setInterval(function(){
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff41'; ctx.font = size + 'px monospace';
+    for (var i = 0; i < cols; i++) {
+      ctx.fillText(chars.charAt(Math.floor(Math.random() * chars.length)), i * size, drops[i] * size);
+      if (drops[i] * size > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }, 70);
+})();
+</script>
+</body>
+</html>

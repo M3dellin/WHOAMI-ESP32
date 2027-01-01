@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual Completo — WHOAMI ESP32 (Crowley Tool)</title>
+<style>
+  :root{
+    --g:#00b85a; --g-dark:#007a3d; --ink:#0b1210; --muted:#53615b;
+    --line:#d7e3dc; --bg:#f4f8f5; --card:#ffffff; --code:#0e1a15; --code-tx:#b8ffd6;
+    --warn-bg:#fff6e5; --warn-line:#f0c36b; --danger-bg:#ffefef; --danger-line:#f1a7a7;
+    --info-bg:#eef7ff; --info-line:#a9cdf0;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:#1b2722;font:15px/1.65 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+  .cover{background:radial-gradient(1200px 500px at 15% -10%,rgba(0,255,102,.28),transparent 60%),linear-gradient(135deg,#04110b,#062017 55%,#03100a);color:#dfffe9;border-radius:22px;padding:34px 30px;box-shadow:0 18px 44px rgba(0,0,0,.25);border:1px solid rgba(0,255,102,.25)}
+  .cover .badge{display:inline-block;border:1px solid rgba(0,255,102,.45);background:rgba(0,255,102,.09);color:#9dffc4;border-radius:999px;padding:5px 12px;font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase}
+  .cover h1{margin:16px 0 6px;font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;color:#eafff1}
+  .cover h1 span{color:#00ff66}
+  .cover p{margin:8px 0 0;color:#b9e8cb;max-width:720px}
+  .cover .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+  .cover .meta span{font:600 11.5px/1.2 ui-monospace,Consolas,monospace;color:#c5ffdb;border:1px solid rgba(0,255,102,.25);border-radius:8px;padding:7px 10px;background:rgba(0,0,0,.2)}
+  h2{font-size:22px;line-height:1.25;margin:38px 0 12px;color:#0a2c1b;border-bottom:2px solid #cfe7d9;padding-bottom:8px;scroll-margin-top:14px}
+  h3{font-size:16.5px;margin:24px 0 8px;color:#0b3a23}
+  h4{font-size:14.5px;margin:18px 0 6px;color:#164a2f}
+  p{margin:8px 0}
+  a{color:#007a3d}
+  code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.92em;background:#e9f3ed;border:1px solid #d3e6da;border-radius:5px;padding:1px 5px;color:#0b3a23;overflow-wrap:anywhere}
+  pre{background:var(--code);color:var(--code-tx);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;border:1px solid #1d3a2d;white-space:pre-wrap;word-break:break-word}
+  pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+  table{width:100%;border-collapse:collapse;margin:12px 0 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#e8f5ee;color:#0b3a23;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  tr:last-child td{border-bottom:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:0 4px 14px rgba(10,40,25,.05)}
+  .note{border-left:4px solid var(--g);background:#ecfaf1;border-radius:8px;padding:12px 14px;margin:12px 0}
+  .warn{border-left:4px solid var(--warn-line);background:var(--warn-bg);border-radius:8px;padding:12px 14px;margin:12px 0}
+  .danger{border-left:4px solid var(--danger-line);background:var(--danger-bg);border-radius:8px;padding:12px 14px;margin:12px 0}
+  .info{border-left:4px solid var(--info-line);background:var(--info-bg);border-radius:8px;padding:12px 14px;margin:12px 0}
+  ul,ol{margin:8px 0 10px;padding-left:22px}
+  li{margin:4px 0}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:22px 0}
+  .toc h2{margin:0 0 8px;border:0;padding:0;font-size:17px}
+  .toc ol{columns:2;column-gap:30px;margin:0;padding-left:20px}
+  .toc li{break-inside:avoid}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font:700 11px/1.5 ui-monospace,Consolas,monospace;background:#dff5e7;color:#086437;border:1px solid #b9e6ca}
+  .ok{color:#007a3d;font-weight:700}
+  .kbd{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid #b9c9c0;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-weight:700;font-size:.88em}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .small{font-size:12.5px;color:var(--muted)}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;text-align:center}
+  @media(max-width:720px){.toc ol{columns:1}.grid2{grid-template-columns:1fr}.cover{padding:24px 20px}}
+  @media print{
+    body{background:#fff;font-size:11.4pt}
+    .wrap{max-width:none;padding:0}
+    .cover{box-shadow:none;border-radius:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    h2{page-break-after:avoid;break-after:avoid}
+    h3,h4{page-break-after:avoid;break-after:avoid}
+    pre,table,.card,.note,.warn,.danger,.info{page-break-inside:avoid;break-inside:avoid}
+    .toc{page-break-after:always;break-after:page}
+    a{color:#0b3a23;text-decoration:none}
+    .no-print{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <span class="badge">Manual completo · instalação e uso</span>
+  <h1>WHOAMI <span>ESP32</span><br>Crowley Tool</h1>
+  <p>Firmware para ESP32-WROOM-32 (4 MB) com módulo Wi-Fi (deauth, handshake, PMKID e DoS) e módulo Bluetooth BLE (flood de advertising com payloads de pareamento), controlado por uma interface web futurista servida pelo próprio ESP32.</p>
+  <div class="meta">
+    <span>Placa: ESP32-WROOM-32 / ESP32-D0WD</span>
+    <span>ESP-IDF 4.1</span>
+    <span>Flash 4 MB</span>
+    <span>Rede: Crowley / Crowley1-</span>
+    <span>http://192.168.4.1</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sumário">
+  <h2>Sumário</h2>
+  <ol>
+    <li><a href="#s1">Conteúdo da pasta</a></li>
+    <li><a href="#s2">Requisitos</a></li>
+    <li><a href="#s3">Driver USB-Serial e porta COM</a></li>
+    <li><a href="#s4">Instalação — método automático (Windows)</a></li>
+    <li><a href="#s5">Instalação — esptool manual</a></li>
+    <li><a href="#s6">Instalação — ESP Flash Download Tool</a></li>
+    <li><a href="#s7">Recompilar do código-fonte</a></li>
+    <li><a href="#s8">Primeiro uso e app Android</a></li>
+    <li><a href="#s9">Manual da tela inicial</a></li>
+    <li><a href="#s10">Manual do módulo Wi-Fi</a></li>
+    <li><a href="#s11">Manual do módulo Bluetooth</a></li>
+    <li><a href="#s12">Solução de problemas</a></li>
+    <li><a href="#s13">Especificações técnicas</a></li>
+    <li><a href="#s14">Uso responsável e aviso legal</a></li>
+  </ol>
+</nav>
+
+<h2 id="s1">1. Conteúdo da pasta</h2>
+<p>Copie a pasta inteira para onde quiser (pen drive, celular, outro PC). Os arquivos são:</p>
+<table>
+  <thead><tr><th>Arquivo / pasta</th><th>Para que serve</th></tr></thead>
+  <tbody>
+    <tr><td><code>bin/esp32-wifi-penetration-tool.bin</code></td><td>Aplicação principal (1.216.672 bytes). Gravar em <code>0x10000</code>.</td></tr>
+    <tr><td><code>bin/bootloader.bin</code></td><td>Bootloader do ESP32 (24.000 bytes). Gravar em <code>0x1000</code>.</td></tr>
+    <tr><td><code>bin/partition-table.bin</code></td><td>Tabela de partições com app de 1,5 MB para caber o Bluetooth (3.072 bytes). Gravar em <code>0x8000</code>.</td></tr>
+    <tr><td><code>bin/WHOAMI_ESP32_merged.bin</code></td><td>Imagem única “tudo em um” (1.282.208 bytes): bootloader + partições + aplicação já nos offsets certos. Gravar em <code>0x0</code> (substitui os três arquivos acima).</td></tr>
+    <tr><td><code>bin/flasher_args.json</code></td><td>Metadados do build (offsets e opções de flash) para ferramentas que usam o formato do ESP-IDF.</td></tr>
+    <tr><td><code>apk/CrowleyTool.apk</code></td><td>App Android “Crowley Tool” (WebView que abre <code>http://192.168.4.1/</code>), ~66 KB, Android 7.0+.</td></tr>
+    <tr><td><code>GRAVAR_FIRMWARE.bat</code></td><td><strong>Atalho recomendado no Windows:</strong> detecta a placa, instala o esptool se necessário e grava o firmware.</td></tr>
+    <tr><td><code>GRAVAR_APAGANDO_TUDO.bat</code></td><td>Mesmo script, mas apaga a flash inteira antes de gravar (use ao vir de outro firmware ou se a gravação falhar).</td></tr>
+    <tr><td><code>ferramentas/gravar_firmware.ps1</code></td><td>Script PowerShell usado pelos atalhos .bat. Aceita <code>-Erase</code>, <code>-Port COMx</code>, <code>-Baud</code> e <code>-Merged</code>.</td></tr>
+    <tr><td><code>previa/</code> e <code>ABRIR_PREVIA.bat</code></td><td>Prévia offline da interface (início, Wi-Fi e Bluetooth) com um ESP32 simulado, para ver o visual sem gravar.</td></tr>
+    <tr><td><code>MANUAL_COMPLETO.pdf</code> / <code>.html</code></td><td>Este manual (PDF para ler no celular/PC e HTML para abrir no navegador).</td></tr>
+    <tr><td><code>LEIA-ME_PRIMEIRO.txt</code></td><td>Resumo rápido em 1 página.</td></tr>
+    <tr><td><code>CHECKSUMS.txt</code></td><td>MD5 e SHA-256 dos binários e do APK, para conferir a integridade.</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><strong>Importante:</strong> o firmware tem dois módulos que dividem o mesmo rádio de 2,4 GHz. Grave sempre a tabela de partições junto com a aplicação (o pacote já inclui tudo). A tabela antiga de 1 MB não comporta o Bluetooth.</div>
+
+<h2 id="s2">2. Requisitos</h2>
+<div class="grid2">
+  <div class="card">
+    <h3 style="margin-top:0">Hardware</h3>
+    <ul>
+      <li>Placa com <strong>ESP32-WROOM-32</strong> (chip ESP32-D0WD, 4 MB de flash).</li>
+      <li>Cabo USB <strong>de dados</strong> (cabo só de carga não funciona).</li>
+      <li>PC com porta USB (ou Android para usar o app).</li>
+      <li>Opcional: celular/PC com Wi-Fi para acessar a interface.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Software</h3>
+    <ul>
+      <li>Windows 10/11 para os atalhos <code>.bat</code> (precisa de Python 3 apenas se o esptool ainda não estiver instalado; o script cria um ambiente local e instala sozinho, com internet).</li>
+      <li>Driver USB-Serial <strong>CH9102</strong> (a maioria das placas com “USB-Enhanced-SERIAL CH9102”).</li>
+      <li>Para gravar manualmente: <code>esptool</code> (Python) ou o ESP Flash Download Tool da Espressif.</li>
+      <li>Para recompilar: ESP-IDF 4.1 (não use IDF 5.x neste projeto).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="s3">3. Driver USB-Serial e porta COM</h2>
+<ol>
+  <li>Conecte o ESP32 ao PC com o cabo de dados.</li>
+  <li>Abra o <strong>Gerenciador de Dispositivos</strong> (<span class="kbd">Win</span>+<span class="kbd">X</span> → Gerenciador de Dispositivos) e veja em <strong>Portas (COM e LPT)</strong>.</li>
+  <li>Deve aparecer <code>USB-Enhanced-SERIAL CH9102 (COMx)</code> — no teste feito neste pacote, a placa ficou na <strong>COM5</strong>. A porta pode mudar de PC para PC.</li>
+  <li>Se aparecer como dispositivo desconhecido, instale o driver CH9102 (WCH, também conhecido como driver CH343/CH9102 para Windows).</li>
+</ol>
+
+<h3>Erro 31 / conflito de porta COM (importante)</h3>
+<p>Em alguns PCs o Windows atribui a mesma <strong>COM3</strong> para a placa e para “Serial Padrão por link Bluetooth”. A placa aparece com <strong>erro 31</strong> e a gravação dá <em>Write timeout</em>. Foi o que aconteceu neste PC: a placa foi movida para a <strong>COM5</strong>.</p>
+<p>Como resolver:</p>
+<ol>
+  <li>Desconecte e reconecte o cabo USB do ESP32 (de preferência em outra porta USB do PC).</li>
+  <li>Se continuar, no Gerenciador de Dispositivos clique com o botão direito em <code>USB-Enhanced-SERIAL CH9102</code> → <strong>Propriedades → Configurações da porta → Avançado</strong> e escolha outra porta livre (ex.: <strong>COM5</strong>).</li>
+  <li>Alternativa: desative temporariamente as portas seriais Bluetooth (<code>Serial Padrão por link Bluetooth (COM3/COM4)</code>) em Gerenciador de Dispositivos → clique com o botão direito → Desativar dispositivo.</li>
+  <li>Confira o status: o dispositivo deve estar com Status <strong>OK</strong> e sem “erro 31”.</li>
+</ol>
+<div class="warn"><strong>Não sabe a porta?</strong> O script <code>GRAVAR_FIRMWARE.bat</code> detecta sozinho o CH9102 (e também CP210x/CH340). Se quiser forçar, use <code>GRAVAR_FIRMWARE.bat -Port COM5</code>.</div>
+
+<h2 id="s4">4. Instalação — método automático (Windows, recomendado)</h2>
+<div class="card">
+  <h3 style="margin-top:0">Passo a passo</h3>
+  <ol>
+    <li>Conecte o ESP32 no PC pelo USB (cabo de dados).</li>
+    <li>Abra a pasta <code>WHOAMI_ESP32_Crowley</code>.</li>
+    <li>Dê <strong>duplo clique em <code>GRAVAR_FIRMWARE.bat</code></strong>.</li>
+    <li>Na primeira vez, se o esptool não estiver instalado, o script cria a pasta <code>_esptool_env</code> e baixa o esptool (precisa de internet; leva alguns segundos). Ele também pode pedir Python 3 instalado — se pedir, instale de <a href="https://www.python.org/downloads/">python.org</a> marcando <em>“Add python.exe to PATH”</em> e rode de novo.</li>
+    <li>Aguarde as mensagens de gravação. No final deve aparecer <span class="ok">“Hash of data verified.”</span> e <span class="ok">“Firmware gravado com sucesso!”</span>.</li>
+    <li>O ESP32 reinicia sozinho. Conecte no Wi-Fi <strong>Crowley</strong> (senha <strong>Crowley1-</strong>) e abra <strong>http://192.168.4.1</strong>.</li>
+  </ol>
+</div>
+
+<h3>Apagar a flash inteira antes de gravar</h3>
+<p>Use quando o ESP32 vem de outro firmware, quando a placa está instável ou quando a gravação normal falhar:</p>
+<ul>
+  <li><strong>Duplo clique em <code>GRAVAR_APAGANDO_TUDO.bat</code></strong> (executa o mesmo script com <code>-Erase</code>: apaga a flash toda e grava bootloader + partições + aplicação).</li>
+  <li>Ou pelo terminal: <code>GRAVAR_FIRMWARE.bat -Erase</code></li>
+</ul>
+
+<h3>Opções de linha de comando</h3>
+<table>
+  <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
+  <tbody>
+    <tr><td><code>GRAVAR_FIRMWARE.bat</code></td><td>Grava bootloader + tabela de partições + aplicação nos offsets padrão, detectando a porta.</td></tr>
+    <tr><td><code>GRAVAR_FIRMWARE.bat -Erase</code></td><td>Apaga a flash inteira (<code>erase-flash</code>) antes de gravar.</td></tr>
+    <tr><td><code>GRAVAR_FIRMWARE.bat -Port COM5</code></td><td>Força a porta COM (use se a detecção automática escolher a porta errada).</td></tr>
+    <tr><td><code>GRAVAR_FIRMWARE.bat -Merged</code></td><td>Grava a imagem única <code>bin\WHOAMI_ESP32_merged.bin</code> em <code>0x0</code>.</td></tr>
+    <tr><td><code>GRAVAR_FIRMWARE.bat -Baud 115200</code></td><td>Usa velocidade menor (útil em cabos/adaptadores instáveis; o padrão é 460800).</td></tr>
+  </tbody>
+</table>
+
+<h3>Se não conectar: modo download manual</h3>
+<ol>
+  <li>Na placa, segure o botão <strong>BOOT</strong>.</li>
+  <li>Sem soltar o BOOT, aperte e solte o botão <strong>EN</strong> (ou <strong>RST</strong>).</li>
+  <li>Solte o BOOT.</li>
+  <li>Rode o <code>GRAVAR_FIRMWARE.bat</code> de novo.</li>
+</ol>
+<p class="small">Dica: se o Windows mostrar “CH9102 com erro 31”, veja a seção 3 (driver/porta COM) e reconecte o cabo USB.</p>
+
+<h2 id="s5">5. Instalação — esptool manual (Windows, Linux ou macOS)</h2>
+<p>Use esta opção se preferir gravar por linha de comando, sem o script. Instale o esptool com <code>pip install esptool</code> (ou use o do seu ambiente ESP-IDF).</p>
+
+<h3>5.1 Gravar os três arquivos (recomendado)</h3>
+<pre><code># 1) (opcional) apagar a flash inteira
+python -m esptool --chip esp32 -p COM5 -b 460800 erase-flash
+
+# 2) gravar bootloader, tabela de particoes e aplicacao
+python -m esptool --chip esp32 -p COM5 -b 460800 ^
+  --before default-reset --after hard-reset ^
+  write-flash -z --flash-mode dio --flash-freq 40m --flash-size detect ^
+  0x1000 bin/bootloader.bin ^
+  0x8000 bin/partition-table.bin ^
+  0x10000 bin/esp32-wifi-penetration-tool.bin</code></pre>
+<p class="small">No PowerShell use crase (<code>`</code>) no lugar de <code>^</code> para quebrar linha, ou escreva tudo em uma linha só. No Linux/macOS troque <code>COM5</code> pela porta (ex.: <code>/dev/ttyUSB0</code>) e use <code>\</code> para quebrar linha. Se der erro de permissão no Linux, rode <code>sudo usermod -aG dialout $USER</code> e faça logout/login.</p>
+
+<h3>5.2 Gravar a imagem única (merged)</h3>
+<pre><code>python -m esptool --chip esp32 -p COM5 -b 460800 ^
+  --before default-reset --after hard-reset ^
+  write-flash -z --flash-mode dio --flash-freq 40m --flash-size detect ^
+  0x0 bin/WHOAMI_ESP32_merged.bin</code></pre>
+<div class="note">Escolha <strong>ou</strong> os três arquivos (5.1) <strong>ou</strong> a imagem única (5.2) — não precisa dos dois. A imagem única já contém tudo a partir do endereço <code>0x0</code>.</div>
+
+<h3>5.3 Mapa de gravação</h3>
+<table>
+  <thead><tr><th>Arquivo</th><th>Endereço</th><th>Tamanho</th><th>Observação</th></tr></thead>
+  <tbody>
+    <tr><td><code>bootloader.bin</code></td><td><code>0x1000</code></td><td>24.000 bytes</td><td>Bootloader do ESP32</td></tr>
+    <tr><td><code>partition-table.bin</code></td><td><code>0x8000</code></td><td>3.072 bytes</td><td>Partições: nvs 16 KB, phy_init 4 KB, factory 1,5 MB</td></tr>
+    <tr><td><code>esp32-wifi-penetration-tool.bin</code></td><td><code>0x10000</code></td><td>1.216.672 bytes</td><td>Aplicação (interface + Wi-Fi + BLE)</td></tr>
+    <tr><td><code>WHOAMI_ESP32_merged.bin</code></td><td><code>0x0</code></td><td>1.282.208 bytes</td><td>Imagem única (substitui as três linhas acima)</td></tr>
+  </tbody>
+</table>
+<p>Configuração de flash: <strong>DIO</strong>, <strong>40 MHz</strong>, tamanho <strong>detectado (4 MB)</strong>, compressão ligada (<code>-z</code>).</p>
+
+<h2 id="s6">6. Instalação — ESP Flash Download Tool (Windows, interface gráfica)</h2>
+<p>Se preferir não usar terminal: baixe o <strong>ESP Flash Download Tool</strong> da Espressif (página de ferramentas do ESP32), extraia e abra <code>flash_download_tool.exe</code>.</p>
+<ol>
+  <li>Escolha o chip <strong>ESP32</strong> e o modo <strong>Develop</strong>.</li>
+  <li>Em <strong>SPI FLASH CONFIG</strong>, selecione:
+    <ul>
+      <li>SPI Speed: <strong>40 MHz</strong></li>
+      <li>SPI Mode: <strong>DIO</strong></li>
+      <li>Flash Size: <strong>32 Mbit (4 MB)</strong> (ou <em>Detect</em>)</li>
+    </ul>
+  </li>
+  <li>Adicione os arquivos na lista (botão <code>...</code> em cada linha) com os offsets da tabela da seção 5.3:
+    <ul>
+      <li><code>bin\bootloader.bin</code> → <code>0x1000</code></li>
+      <li><code>bin\partition-table.bin</code> → <code>0x8000</code></li>
+      <li><code>bin\esp32-wifi-penetration-tool.bin</code> → <code>0x10000</code></li>
+    </ul>
+    <em>Ou</em>, em vez das três linhas, use só <code>bin\WHOAMI_ESP32_merged.bin</code> → <code>0x0</code>.
+  </li>
+  <li>Marque as caixas ao lado dos arquivos para selecioná-los.</li>
+  <li>Escolha a <strong>COM</strong> da placa e a velocidade (baud) <strong>460800</strong> (se falhar, use 115200).</li>
+  <li>Clique em <strong>START</strong>. Aguarde o progresso e o aviso de conclusão; depois pressione <strong>EN/RST</strong> se a placa não reiniciar sozinha.</li>
+  <li>(Opcional) Para apagar a flash antes, use a opção de apagar (no menu ou na própria ferramenta) antes de gravar.</li>
+</ol>
+<div class="warn">Se a gravação travar em “Connecting...” ou “Write timeout”: segure <strong>BOOT</strong>, aperte e solte <strong>EN/RST</strong>, solte <strong>BOOT</strong> e tente de novo. Verifique também o driver/porta COM (seção 3).</div>
+
+<h2 id="s7">7. Recompilar do código-fonte (ESP-IDF 4.1)</h2>
+<p>O código completo fica em <code>esp32-wifi-penetration-tool-master/</code> no seu projeto. O firmware usa <strong>ESP-IDF 4.1</strong> e alvo <code>esp32</code>.</p>
+<h3>7.1 Editar as páginas da interface</h3>
+<pre><code># ver a previa antes de compilar (gera previa/inicio.html, wifi.html, bluetooth.html)
+node preview\build-preview.js
+
+# apos editar components/webserver/utils/home.html, index.html ou ble.html:
+cd esp32-wifi-penetration-tool-master\components\webserver\utils
+powershell -ExecutionPolicy Bypass -File .\build_pages.ps1</code></pre>
+<p>O <code>build_pages.ps1</code> regenera os headers gzip <code>components/webserver/pages/page_home.h</code>, <code>page_index.h</code> e <code>page_ble.h</code>. Eles precisam ser regenerados antes de qualquer compilação que altere o HTML.</p>
+
+<h3>7.2 Compilar e gravar com o ESP-IDF</h3>
+<pre><code># dentro da pasta do projeto (com o ambiente ESP-IDF 4.1 exportado)
+cd esp32-wifi-penetration-tool-master
+idf.py set-target esp32
+idf.py build
+idf.py -p COM5 flash
+
+# ou use o script do projeto (grava tambem bootloader + particoes):
+powershell -ExecutionPolicy Bypass -File .\flash.ps1 -Port COM5
+powershell -ExecutionPolicy Bypass -File .\flash.ps1 -Port COM5 -Erase</code></pre>
+<div class="info">As páginas HTML atuais são <strong>WHOAMI</strong> (início), <strong>WHOAMI WIFI</strong> (<code>/wifi</code>) e <strong>WHOAMI BLUETOOTH</strong> (<code>/ble</code>). O crédito “Created for Michael Medellin” aparece no rodapé das três páginas.</div>
+
+<h2 id="s8">8. Primeiro uso e app Android</h2>
+<h3>8.1 Conectar no ESP32</h3>
+<ol>
+  <li>Ligue o ESP32 (USB ou fonte 5 V). Em alguns segundos a rede Wi-Fi <strong>Crowley</strong> aparece.</li>
+  <li>Conecte no Wi-Fi <strong>Crowley</strong> com a senha <strong>Crowley1-</strong> (atenção ao hífen no final).</li>
+  <li>Se o celular/PC avisar que “a rede não tem internet”, escolha <strong>manter conexão / usar mesmo sem internet</strong> — é normal, a rede é local do ESP32.</li>
+  <li>Abra o navegador e digite <strong>http://192.168.4.1</strong> (use <code>http://</code>, não <code>https://</code>).</li>
+</ol>
+<div class="warn">Se a página não abrir, desative temporariamente os dados móveis (4G/5G) do celular e tente de novo. O endereço <code>192.168.4.1</code> só funciona conectado na rede Crowley.</div>
+
+<h3>8.2 Instalar o app Android (Crowley Tool)</h3>
+<ol>
+  <li>Envie <code>apk/CrowleyTool.apk</code> para o celular Android (cabo, WhatsApp, drive etc.).</li>
+  <li>Abra o arquivo no celular; o Android vai pedir permissão para <strong>instalar apps desconhecidos</strong> — permita para o app usado (gerenciador de arquivos/navegador).</li>
+  <li>Instale e abra o <strong>Crowley Tool</strong> (ícone verde).</li>
+  <li>Com o celular conectado no Wi-Fi <strong>Crowley</strong>, o app carrega <code>http://192.168.4.1/</code> e mostra a mesma interface.</li>
+  <li>Se o ESP32 não estiver acessível, o app exibe uma tela offline com os passos: conectar no Wi-Fi Crowley e tocar em <strong>TENTAR NOVAMENTE</strong>.</li>
+</ol>
+<p class="small">O app é um invólucro WebView (não contém o firmware nem as páginas): qualquer atualização da interface no ESP32 aparece automaticamente no app. Compatível com Android 7.0 ou superior (minSdk 24, targetSdk 34), pacote <code>com.michaelmedellin.crowleytool</code>.</p>
+
+<h2 id="s9">9. Manual da tela inicial</h2>
+<p>A tela inicial (título <strong>WHOAMI</strong>) mostra dois cartões: <strong>WI-FI</strong> e <strong>BLUETOOTH</strong>. Toque em um deles para abrir o módulo. O menu em formato de pílula no topo de cada página (<em>Início</em>, <em>Wi-Fi</em>, <em>Bluetooth</em>) permite trocar de módulo a qualquer momento, inclusive durante o uso (cada módulo tem sua própria tela).</p>
+<ul>
+  <li><strong>WI-FI:</strong> abre <code>http://192.168.4.1/wifi</code> — ataques de deauth, handshake, PMKID e DoS.</li>
+  <li><strong>BLUETOOTH:</strong> abre <code>http://192.168.4.1/ble</code> — flood de advertising BLE com payloads de pareamento.</li>
+  <li><strong>LED azul da placa:</strong> acende enquanto qualquer módulo estiver em execução (ataque Wi-Fi ou flood BLE) e apaga ao parar/terminar. Em repouso fica apagado.</li>
+  <li>No rodapé fixo aparece “Created for Michael Medellin”.</li>
+</ul>
+
+<h2 id="s10">10. Manual do módulo Wi-Fi (WHOAMI WIFI)</h2>
+<h3>10.1 Passo a passo</h3>
+<ol>
+  <li>Abra <strong>WHOAMI WIFI</strong> (cartão WI-FI na tela inicial ou menu Wi-Fi).</li>
+  <li>Aguarde o carregamento da lista de redes (<strong>SSID / BSSID / RSSI</strong>). Toque em uma linha para selecionar a rede alvo (a linha fica destacada). Use <strong>Atualizar</strong> se precisar escanear de novo.</li>
+  <li>Em <strong>Ataque</strong>, escolha o tipo:
+    <ul>
+      <li><strong>HANDSHAKE</strong> — captura o 4-way handshake de um cliente conectando/desconectando da rede alvo (gera arquivo <code>.pcap</code> e <code>.hccapx</code> para quebra de senha).</li>
+      <li><strong>PMKID</strong> — tenta capturar o PMKID diretamente do ponto de acesso (sem cliente).</li>
+      <li><strong>DOS</strong> — deautenticação contínua / negação de serviço <strong>sem limite de tempo</strong>.</li>
+    </ul>
+  </li>
+  <li>Em <strong>Método</strong>, escolha uma das opções mostradas pela interface (elas mudam conforme o tipo):
+    <table>
+      <thead><tr><th>Tipo</th><th>Métodos disponíveis</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr><td>Handshake</td><td><code>DEAUTH_ROGUE_AP</code> (passivo), <code>DEAUTH_BROADCAST</code> (ativo), <code>CAPTURE_ONLY</code> (passivo)</td><td><code>CAPTURE_ONLY</code> só escuta e espera um handshake natural.</td></tr>
+        <tr><td>PMKID</td><td>Método de captura PMKID exibido pela interface</td><td>Não precisa de cliente conectado.</td></tr>
+        <tr><td>DoS</td><td><code>DEAUTH_ROGUE_AP</code> (passivo), <code>DEAUTH_BROADCAST</code> (ativo), <code>DEAUTH_COMBINE_ALL</code></td><td>Roda até você parar ou resetar.</td></tr>
+      </tbody>
+    </table>
+  </li>
+  <li><strong>Timeout (s):</strong> aparece apenas para Handshake e PMKID (padrão 60 s e 5 s, editável). No DoS o campo é escondido e aparece “sem limite de tempo”.</li>
+  <li>Toque em <strong>INICIAR ATAQUE</strong>. A tela de execução mostra o tempo decorrido/progresso e o <strong>LED azul da placa acende</strong> enquanto o ataque estiver rodando (apaga ao terminar ou ao tocar em PARAR ATAQUE).</li>
+  <li>Para encerrar antes do fim (ou encerrar o DoS), toque em <strong>PARAR ATAQUE</strong> na tela de execução.</li>
+  <li>Ao terminar, a tela de resultado mostra os dados capturados: para handshake, links para baixar <strong>PCAP</strong> e <strong>HCCAPX</strong>; para PMKID, o texto do PMKID encontrado.</li>
+</ol>
+
+<h3>10.2 Aviso importante sobre o DoS</h3>
+<div class="danger">
+  <p><strong>O DoS não tem tempo limite: roda até você parar.</strong> O comportamento depende do método:</p>
+  <ul>
+    <li><code>DEAUTH_BROADCAST</code> (ativo): mantém a rede de gerenciamento <strong>Crowley</strong> no ar. O botão <strong>PARAR ATAQUE</strong> funciona normalmente pelo navegador.</li>
+    <li><code>DEAUTH_ROGUE_AP</code> (passivo) e <code>DEAUTH_COMBINE_ALL</code>: o ESP32 clona o AP alvo e <strong>a rede Crowley deixa de existir</strong> durante o ataque. Sem timeout automático, não há como parar pelo navegador — será necessário <strong>resetar (EN/RST) ou desligar o ESP32</strong> para recuperar o controle.</li>
+  </ul>
+  <p>Use o DoS somente em redes próprias ou com autorização expressa.</p>
+</div>
+
+<h3>10.3 Dicas de uso do Wi-Fi</h3>
+<ul>
+  <li>Quanto mais perto da rede alvo, melhores as chances de captura (RSSI mais alto, ex.: −40 a −65 dBm).</li>
+  <li>Para handshake, o método <code>DEAUTH_BROADCAST</code> costuma ser o mais eficaz (desconecta clientes para forçar nova conexão).</li>
+  <li>O arquivo PCAP pode ser analisado no Wireshark; o HCCAPX pode ser usado em ferramentas de auditoria de senha (hashcat).</li>
+  <li>Se a página mostrar erro de conexão durante o ataque, o ESP32 pode ter trocado de canal ou o Wi-Fi do celular pode ter caído — reconecte-se à rede Crowley.</li>
+</ul>
+
+<h2 id="s11">11. Manual do módulo Bluetooth (WHOAMI BLUETOOTH)</h2>
+<div class="info">
+  <strong>O que o “BLE deauth” faz de verdade:</strong> BLE não possui um frame de deautenticação que o ESP32 consiga injetar em conexões já estabelecidas. O módulo faz um <strong>flood de advertising não-conectável</strong> nos canais 37, 38 e 39, com um novo endereço aleatório a cada ciclo, e opcionalmente injeta payloads de popups de pareamento. Efeito prático: congestiona os canais de advertising, atrapalha descoberta/pareamento por perto e pode abrir popups em celulares e PCs próximos — <strong>não derruba de forma confiável conexões BLE já estabelecidas</strong>. O pacote de crash do iOS 17 não foi incluído de propósito.
+</div>
+
+<h3>11.1 Passo a passo</h3>
+<ol>
+  <li>Abra <strong>WHOAMI BLUETOOTH</strong> (cartão BLUETOOTH ou menu Bluetooth).</li>
+  <li>No cartão de status, aguarde ficar <strong>PRONTO</strong> e “ESP32 conectado”.</li>
+  <li><strong>Passo 1 — Payload:</strong> toque em um dos cartões:
+    <table>
+      <thead><tr><th>Payload</th><th>O que envia</th></tr></thead>
+      <tbody>
+        <tr><td><strong>FLOOD</strong> (RND)</td><td>Advertising aleatório/genérico em alta taxa, sem payload específico de popup.</td></tr>
+        <tr><td><strong>APPLE</strong></td><td>Popups do ecossistema Apple (Continuity: “AirPods”, “Apple TV”, etc.).</td></tr>
+        <tr><td><strong>SAMSUNG</strong></td><td>Popup Samsung Easy Setup em aparelhos compatíveis.</td></tr>
+        <tr><td><strong>WINDOWS</strong></td><td>Notificações do Windows Swift Pair (pareamento rápido).</td></tr>
+        <tr><td><strong>ANDROID</strong></td><td>Popups Android Fast Pair em aparelhos compatíveis.</td></tr>
+        <tr><td><strong>TODOS</strong> (MIX)</td><td>Mistura todos os payloads acima.</td></tr>
+      </tbody>
+    </table>
+    O cartão “Selecionado” mostra o payload escolhido e uma explicação curta.
+  </li>
+  <li><strong>Passo 2 — Intensidade:</strong> escolha o nível:
+    <table>
+      <thead><tr><th>Nível</th><th>Nome</th><th>Ciclo stop/start</th><th>Intervalo de advertising</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>BAIXO</td><td>250 ms</td><td>250 ms</td></tr>
+        <tr><td>2</td><td>MÉDIO (padrão)</td><td>100 ms</td><td>100 ms</td></tr>
+        <tr><td>3</td><td>ALTO</td><td>40 ms</td><td>20 ms</td></tr>
+        <tr><td>4</td><td>INSANO</td><td>12 ms</td><td>20 ms</td></tr>
+      </tbody>
+    </table>
+  </li>
+  <li><strong>Passo 3 — INICIAR FLOOD:</strong> o flood começa e roda <strong>sem limite de tempo</strong>. O cartão de status muda para <strong>FLOOD ATIVO</strong> e exibe: tempo ativo, ciclos de advertising, payload ativo e intensidade. O <strong>LED azul da placa acende</strong> durante o flood e apaga ao tocar em <strong>PARAR FLOOD</strong>.</li>
+  <li>Toque em <strong>PARAR FLOOD</strong> para encerrar na hora.</li>
+  <li>O console na parte de baixo registra os eventos (início, parada, totais). Ele é recolhível/expansível.</li>
+</ol>
+
+<h3>11.2 Observações importantes</h3>
+<div class="warn">
+  <ul>
+    <li><strong>Wi-Fi e BLE dividem o mesmo rádio de 2,4 GHz.</strong> Durante o flood, a rede Crowley continua no ar, mas pode ficar lenta e com menor alcance — principalmente no nível INSANO. A interface pode demorar a responder.</li>
+    <li>O primeiro <code>INICIAR FLOOD</code> inicializa a pilha Bluetooth (pode levar alguns segundos); depois fica mais rápido.</li>
+    <li>O nível INSANO gera mais carga no rádio e pode esquentar mais a placa; use com moderação.</li>
+    <li>Após <strong>PARAR FLOOD</strong>, a página volta para <strong>PRONTO</strong> e os contadores são atualizados.</li>
+    <li>Se o navegador perder a conexão com o ESP32 (rede Crowley lenta), reconecte-se e recarregue a página: o status do BLE é consultado automaticamente (<code>/ble/status</code>).</li>
+  </ul>
+</div>
+
+<h2 id="s12">12. Solução de problemas</h2>
+<table>
+  <thead><tr><th>Problema</th><th>Causa provável</th><th>Solução</th></tr></thead>
+  <tbody>
+    <tr><td>“Nenhuma porta COM detectada” / script não acha a placa</td><td>Cabo só de carga, porta USB ruim ou driver ausente</td><td>Use cabo de dados, troque a USB, instale o driver CH9102 e veja o Gerenciador de Dispositivos. Force com <code>-Port COMx</code>.</td></tr>
+    <tr><td>CH9102 com <strong>erro 31</strong> no Windows</td><td>Conflito de porta COM com Bluetooth (ambos em COM3)</td><td>Reconecte o cabo; mude a placa para COM5 nas propriedades da porta; ou desative a serial Bluetooth. Veja a seção 3.</td></tr>
+    <tr><td><em>Write timeout</em> / falha ao conectar</td><td>Porta errada, conflito COM, placa fora do modo download</td><td>Confira a porta, entre em modo download (BOOT + EN/RST) e rode <code>GRAVAR_APAGANDO_TUDO.bat</code>.</td></tr>
+    <tr><td><em>Failed to connect to ESP32</em></td><td>Placa não entrou em modo boot ou outro programa usa a porta</td><td>Feche monitores seriais/IDE, segure BOOT, aperte e solte EN/RST, solte BOOT e tente de novo.</td></tr>
+    <tr><td>Gravação começa e falha no meio</td><td>Cabo/energia instável ou baud alto</td><td>Troque o cabo/porta USB; tente <code>GRAVAR_FIRMWARE.bat -Baud 115200 -Erase</code>.</td></tr>
+    <tr><td>Firmware grava, mas a placa reinicia em loop</td><td>Fonte fraca, mau contato ou tabela de partições antiga</td><td>Use USB direto no PC; grave com <code>GRAVAR_APAGANDO_TUDO.bat</code> (regrava bootloader, partições e app).</td></tr>
+    <tr><td>Rede <strong>Crowley</strong> não aparece</td><td>Placa reiniciando, fonte fraca ou firmware não gravado</td><td>Verifique se o firmware foi gravado com sucesso; pressione EN/RST; use fonte 5 V / USB de PC.</td></tr>
+    <tr><td>Conecta no Wi-Fi mas a página não abre</td><td>Dados móveis ativos, URL errada ou IP diferente</td><td>Use exatamente <code>http://192.168.4.1</code>; desative dados móveis; aceite “manter conexão sem internet”.</td></tr>
+    <tr><td>Página abre mas nunca sai de “Carregando”</td><td>Celular/PC preso em outra rede ou cache</td><td>Desligue e ligue o Wi-Fi do aparelho, reconecte em Crowley e recarregue. Teste em outro navegador.</td></tr>
+    <tr><td>Após iniciar DoS (ROGUE_AP/COMBINE_ALL) a página caiu e não volta</td><td>A rede Crowley foi substituída pelo AP clonado</td><td>Normal nesses métodos sem timeout. Pressione <strong>EN/RST</strong> ou desligue e religue o ESP32 para voltar ao normal.</td></tr>
+    <tr><td>“Nenhuma rede selecionada”</td><td>Não tocou em uma linha da lista</td><td>Toque em uma rede na tabela antes de iniciar o ataque.</td></tr>
+    <tr><td>Botão INICIAR FLOOD desabilitado / “ESP32 desconectado”</td><td>Perdeu a conexão com o ESP32 (rede Crowley lenta ou Wi-Fi caiu)</td><td>Reconecte no Wi-Fi Crowley e recarregue a página; aguarde o status PRONTO.</td></tr>
+    <tr><td>App Android mostra tela offline</td><td>Celular não está na rede Crowley</td><td>Conecte no Wi-Fi Crowley (Crowley1-) e toque em TENTAR NOVAMENTE.</td></tr>
+    <tr><td>Script pede Python / não instala o esptool</td><td>Python 3 ausente ou sem internet</td><td>Instale Python 3 (python.org, marcando “Add to PATH”) ou use o ESP Flash Download Tool (seção 6).</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s13">13. Especificações técnicas</h2>
+<table>
+  <tbody>
+    <tr><th>Placa / chip</th><td>ESP32-WROOM-32 / ESP32-D0WD-V3 (revisão v3.1), dual-core 240 MHz, Wi-Fi 2,4 GHz + Bluetooth/BLE. Placa de teste: MAC <code>8c:4f:00:3d:75:80</code>, 4 MB de flash.</td></tr>
+    <tr><th>SDK / stack</th><td>ESP-IDF 4.1 (tag v4.1); Wi-Fi (modo AP + station para ataques) e Bluetooth Bluedroid em modo <strong>BLE-only</strong>.</td></tr>
+    <tr><th>Rede de gerenciamento</th><td>SSID <strong>Crowley</strong> · senha <strong>Crowley1-</strong> · IP <strong>192.168.4.1</strong> (portal HTTP na porta 80).</td></tr>
+    <tr><th>Interface web</th><td>Páginas com gzip embutidas no firmware: <code>/</code> → <strong>WHOAMI</strong> (<code>home.html</code>), <code>/wifi</code> → <strong>WHOAMI WIFI</strong> (<code>index.html</code>), <code>/ble</code> → <strong>WHOAMI BLUETOOTH</strong> (<code>ble.html</code>). Tema preto/verde futurista, SVG inline, animações e suporte a <code>prefers-reduced-motion</code>.</td></tr>
+    <tr><th>API HTTP (Wi-Fi)</th><td><code>/status</code>, <code>/ap-list</code>, <code>/run-attack</code>, <code>/reset</code>, <code>/pcap</code>, <code>/hccapx</code> (downloads de captura).</td></tr>
+    <tr><th>API HTTP (BLE)</th><td><code>/ble/status</code> (JSON), <code>/ble/start</code> (2 bytes: payload 0–5 e intensidade 1–4), <code>/ble/stop</code>.</td></tr>
+    <tr><th>Partições</th><td><code>nvs</code> 0x9000 (16 KB), <code>phy_init</code> 0xd000 (4 KB), <code>factory</code> 0x10000 (1,5 MB / 0x180000).</td></tr>
+    <tr><th>Tamanhos</th><td>bootloader 24.000 B · partition-table 3.072 B · aplicação 1.216.672 B · imagem única 1.282.208 B · APK 66.413 B.</td></tr>
+    <tr><th>Opções de flash</th><td>Modo DIO, 40 MHz, tamanho detectado (4 MB), compressão <code>-z</code>, baud 460800 (padrão).</td></tr>
+    <tr><th>Prévia offline</th><td><code>node preview/build-preview.js</code> gera <code>preview/inicio.html</code>, <code>wifi.html</code> e <code>bluetooth.html</code> com um mock de XHR que simula o ESP32 (APs fictícios, ataque Wi-Fi, BLE).</td></tr>
+    <tr><th>App Android</th><td><strong>Crowley Tool</strong> · pacote <code>com.michaelmedellin.crowleytool</code> · WebView de <code>http://192.168.4.1/</code> + tela offline · Android 7.0+ (minSdk 24 / targetSdk 34) · assinado v2/v3.</td></tr>
+    <tr><th>LED de status (LED azul)</th><td>LED azul onboard no <strong>GPIO2</strong>, ativo em nível alto: <strong>aceso</strong> enquanto houver ataque Wi-Fi (handshake, PMKID ou DoS) ou flood BLE em execução; <strong>apagado</strong> em repouso, ao terminar ou ao parar. No DoS (sem limite) o LED permanece aceso até parar ou resetar o ESP32. Em placas cujo LED azul usa outro GPIO, altere <code>STATUS_LED_GPIO</code> (e, se for ativo baixo, <code>STATUS_LED_ACTIVE_LEVEL</code> para 0) em <code>components/status_led/status_led.c</code> e recompile.</td></tr>
+    <tr><th>Crédito</th><td>Rodapé das três páginas: <strong>“Created for Michael Medellin”</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s14">14. Uso responsável e aviso legal</h2>
+<div class="danger">
+  <p>Este firmware inclui ferramentas de teste de segurança ofensiva (deautenticação Wi-Fi, captura de handshake/PMKID, negação de serviço e flood/popups de advertising BLE). Trata-se de interferência de rádio em redes e dispositivos que podem não ser seus.</p>
+  <ul>
+    <li>Use <strong>somente</strong> em equipamentos próprios ou em ambientes controlados com <strong>autorização escrita</strong> do responsável (ex.: laboratório, pentest contratado, estudo isolado).</li>
+    <li>No Brasil, interferir em comunicações de rádio pode violar a <strong>Lei 4.117/1962</strong> (Código Brasileiro de Telecomunicações) e normas da <strong>Anatel</strong>; em outros países valem leis semelhantes. Ataques a redes de terceiros podem configurar crime.</li>
+    <li>Não use o DoS de Wi-Fi em redes públicas, do vizinho, da escola/empresa sem autorização.</li>
+    <li>Não use o flood BLE em locais com muita gente (shoppings, eventos, transporte) — pode causar transtornos e popups indesejados.</li>
+    <li>O autor do fork e quem montou este pacote não se responsabiliza pelo uso indevido. Você é o único responsável pelo uso.</li>
+  </ul>
+</div>
+
+<h3>Checklist rápido antes de gravar</h3>
+<ul>
+  <li>☐ Placa ESP32 de 4 MB conectada por cabo de dados e reconhecida como <code>USB-Enhanced-SERIAL CH9102 (COMx)</code> com status OK.</li>
+  <li>☐ Pasta <code>WHOAMI_ESP32_Crowley</code> copiada para o PC (para o script funcionar, mantenha a estrutura de pastas).</li>
+  <li>☐ Duplo clique em <code>GRAVAR_FIRMWARE.bat</code> (ou <code>GRAVAR_APAGANDO_TUDO.bat</code> para limpar tudo antes).</li>
+  <li>☐ Mensagem final “Firmware gravado com sucesso!”.</li>
+  <li>☐ Conectar em <strong>Crowley</strong> / <strong>Crowley1-</strong> e abrir <strong>http://192.168.4.1</strong>.</li>
+</ul>
+
+<footer>
+  WHOAMI ESP32 // Crowley Tool — Manual completo de instalação e uso · Firmware ESP-IDF 4.1 para ESP32-WROOM-32 (4 MB) · Página inicial WHOAMI · Módulos WHOAMI WIFI e WHOAMI BLUETOOTH · Crédito: Created for Michael Medellin.
+</footer>
+
+</div>
+</body>
+</html>
